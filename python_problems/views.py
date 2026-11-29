@@ -1,5 +1,4 @@
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
-
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.paginator import Paginator
@@ -51,7 +50,7 @@ from .services.judge0 import execute_code
 from .services.problem_helpers import (
     parse_url,
     get_adjacent_slugs,
-    parse_problem_description,
+    sanitize_problem_description,
     get_filtered_problem_queryset,
 )
 from .services.test_case_parsing import get_field
@@ -411,17 +410,17 @@ class ProblemDetailView(NextUrlMixin, DetailView):
             language.name,
         )
 
-        question, examples = parse_problem_description(problem.description)
+        description = sanitize_problem_description(problem.description)
 
         context.update({
-            "clipboard_test_cases": clipboard_test_cases,
             "ai_problem_context": {
                 "title": problem.title,
                 "description": problem.description,
                 "language": language.name,
             },
             "add_solution_languages": add_solution_languages,
-            "examples": examples,
+            "clipboard_test_cases": clipboard_test_cases,
+            "description": description,
             "language": language,
             "language_id": language.id,
             "navigation_next_url": navigation_next_url,
@@ -433,7 +432,6 @@ class ProblemDetailView(NextUrlMixin, DetailView):
             "owners": owners,
             'prev_problem_slug': prev_problem_slug,
             "problem_slug": problem.slug,
-            "question": question,
             "related_problems": related_problems,
             "solution": selected_solution,
             "selected_solution_id": (

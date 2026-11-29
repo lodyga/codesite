@@ -1,4 +1,5 @@
 import re
+import nh3
 from django.db.models import Q
 from python_problems.models import Problem, ProblemType
 
@@ -116,13 +117,22 @@ def get_adjacent_slugs(problem, params=None, language_name=None):
     return (prev_problem_slug, next_problem_slug)
 
 
-def parse_problem_description(problem_description):
-    if not problem_description:
-        return ("", [])
+def sanitize_problem_description(problem_description):
+    description = problem_description.split("<b>Example 1:</b>")[0]
 
+    # Html description format without examples.
+    if "<b>Example 1:</b>" not in problem_description:
+        clean_description = nh3.clean(
+            description,
+            tags={"p", "code", "strong", "em", "ul", "li", "sub", "sup"}
+        )
+        return [clean_description, "html"]
+
+    # Compatibility for text description format with "<b>Example 1:</b>".
     normalized = problem_description.replace("\r\n", "\n")
 
     def clean_segment(text):
+        cleaned = text
         cleaned = re.sub(r"(?i)</?p>", "\n", text)
         cleaned = re.sub(r"(?i)<br\s*/?>", "\n", cleaned)
         cleaned = re.sub(r"(?i)</?b>", "", cleaned)
@@ -143,9 +153,10 @@ def parse_problem_description(problem_description):
 
     question = clean_segment(question_raw)
     examples = []
+
     for block in pre_blocks:
         cleaned_block = clean_segment(block)
         if cleaned_block:
             examples.append(cleaned_block)
 
-    return (question, examples)
+    return [question, "text"]

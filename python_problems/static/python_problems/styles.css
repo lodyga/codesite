@@ -395,6 +395,114 @@
   font-size: 0.95rem;
 }
 
+.problem-description {
+  color: var(--bs-body-color);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.problem-description > :last-child {
+  margin-bottom: 0;
+}
+
+.problem-description h1,
+.problem-description h2,
+.problem-description h3,
+.problem-description h4,
+.problem-description h5,
+.problem-description h6 {
+  margin: 1.1rem 0 0.6rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.problem-description h1 {
+  font-size: 1.35rem;
+}
+
+.problem-description h2 {
+  font-size: 1.2rem;
+}
+
+.problem-description h3,
+.problem-description h4,
+.problem-description h5,
+.problem-description h6 {
+  font-size: 1.05rem;
+}
+
+.problem-description p,
+.problem-description ul,
+.problem-description ol,
+.problem-description blockquote {
+  margin-bottom: 0.8rem;
+}
+
+.problem-description ul,
+.problem-description ol {
+  padding-left: 1.5rem;
+}
+
+.problem-description li + li {
+  margin-top: 0.25rem;
+}
+
+.problem-description code {
+  padding: 0.12em 0.35em;
+  border-radius: 0.25rem;
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+  font-family: var(--bs-font-monospace);
+  font-size: 0.88em;
+}
+
+.problem-description pre {
+  overflow-x: auto;
+  padding: 0.8rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.4rem;
+  background: var(--bs-tertiary-bg);
+}
+
+.problem-description pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.problem-description blockquote {
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+}
+
+.problem-description table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.problem-description th,
+.problem-description td {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--bs-border-color);
+}
+
+.problem-description th {
+  background: var(--bs-tertiary-bg);
+  font-weight: 650;
+}
+
+.problem-description img {
+  max-width: 100%;
+  height: auto;
+}
+
+.problem-description-plain {
+  white-space: pre-wrap;
+}
+
 .exampleContent {
   padding: 0.8rem;
   border: 1px solid var(--bs-border-color-translucent);

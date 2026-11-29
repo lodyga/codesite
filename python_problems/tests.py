@@ -23,6 +23,7 @@ from .services.code_assembly import (
 )
 from .services.judge0 import execute_code, handle_response_error
 from .services.previews import draw_graph, draw_linked_list
+from .services.problem_helpers import sanitize_problem_description
 from .services.test_case_expression import build_test_case_expression
 from .services.ui_test_cases import (
     get_ui_test_cases,
@@ -364,6 +365,22 @@ class ProblemFormTests(TestCase):
                 "expected": True,
             },
         )
+
+
+class ProblemDescriptionSanitizationTests(SimpleTestCase):
+    def test_sanitize_problem_description_removes_xss_payloads(self):
+        malicious_description = (
+            '<p onclick="alert(1)">Safe text</p>'
+            '<script>alert(2)</script>'
+            '<img src="x" onerror="alert(3)">'
+        )
+
+        description, format_type = sanitize_problem_description(
+            malicious_description
+        )
+
+        self.assertEqual(format_type, "html")
+        self.assertEqual(description, "<p>Safe text</p>")
 
 
 class Judge0ResultHandlingTests(SimpleTestCase):

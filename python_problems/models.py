@@ -76,7 +76,8 @@ class Problem(models.Model):
         related_name="problems",
         on_delete=models.DO_NOTHING)
     url = models.URLField()
-    description = NonStrippingTextField(blank=False, null=False)
+    # description = NonStrippingTextField(blank=False, null=False)
+    description = models.TextField(blank=False, null=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     owner = models.ForeignKey(
