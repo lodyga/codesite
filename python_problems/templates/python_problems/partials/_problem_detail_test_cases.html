@@ -80,7 +80,8 @@
                   {% for dataPreview in test_case.preview %}
                     <div class="col-auto">
                       <span class="badge bg-secondary d-inline-block">{{ dataPreview.0 }}</span>
-                      <div class="border rounded test-case-value px-3 py-2">
+                      <div class="border rounded test-case-value px-3 py-2"
+                           data-test-case-collapsible>
                         <pre class="mb-0">{{ dataPreview.1 }}</pre>
                       </div>
                     </div>

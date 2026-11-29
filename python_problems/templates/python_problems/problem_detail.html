@@ -20,14 +20,10 @@
     {% include "python_problems/partials/_problem_detail_title.html" %}
     <div class="problem-workspace-panes">
       <section class="problem-statement-panel" aria-label="Problem statement">
-        {# Problem metadata and statement #}
         <div class="workspace-card problem-metadata-card">
           {% include "python_problems/partials/_problem_detail_info.html" %}
         </div>
-        <div class="workspace-card">
-          {# Problem description #}
-          {% include "python_problems/partials/_problem_detail_description.html" %}
-        </div>
+        <div class="workspace-card">{% include "python_problems/partials/_problem_detail_description.html" %}</div>
         <div class="workspace-card testcase-workspace-card">
           {% include "python_problems/partials/_problem_detail_test_cases.html" %}
         </div>

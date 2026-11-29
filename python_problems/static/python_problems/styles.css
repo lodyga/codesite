@@ -251,11 +251,11 @@
   gap: 0.35rem;
 }
 
-.problem-list-item .problem-item-content > div:first-child {
+.problem-list-item .problem-item-content>div:first-child {
   min-height: 1.75rem;
 }
 
-.problem-list-item .problem-item-content > div:last-child {
+.problem-list-item .problem-item-content>div:last-child {
   padding-top: 0.45rem;
   border-top: 1px solid var(--bs-border-color-translucent);
 }
@@ -390,11 +390,6 @@
   margin: 0.1rem 0.2rem 0.1rem 0;
 }
 
-.problem-statement-panel pre {
-  font-family: inherit;
-  font-size: 0.95rem;
-}
-
 .problem-description {
   color: var(--bs-body-color);
   font-size: 0.9rem;
@@ -402,7 +397,7 @@
   overflow-wrap: anywhere;
 }
 
-.problem-description > :last-child {
+.problem-description> :last-child {
   margin-bottom: 0;
 }
 
@@ -444,7 +439,7 @@
   padding-left: 1.5rem;
 }
 
-.problem-description li + li {
+.problem-description li+li {
   margin-top: 0.25rem;
 }
 
@@ -703,7 +698,7 @@
 }
 
 @media (min-width: 768px) {
-  .problem-list-item .problem-item-content > div:last-child {
+  .problem-list-item .problem-item-content>div:last-child {
     display: flex !important;
     justify-content: space-between;
   }
