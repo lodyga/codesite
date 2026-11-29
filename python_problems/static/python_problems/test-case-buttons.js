@@ -1,8 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
-   // Test Case buttons.
+   // Test case selector.
    const problemTestCaseElements = document.getElementsByClassName('problemTestCaseContent');
    const problemTestCaseLength = problemTestCaseElements.length;
-   const problemTestCaseButtonContainer = document.getElementById('problemTestCaseButtonContainer');
+   const problemTestCaseSelect = document.getElementById('problemTestCaseSelect');
    const copyProblemTestCasesBtn = document.getElementById('copyProblemTestCasesBtn');
    const clipboardNode = document.getElementById('clipboardProblemTestCases');
    const clipboardProblemTestCases = clipboardNode ? clipboardNode.innerText : '';
@@ -85,19 +85,21 @@ document.addEventListener('DOMContentLoaded', () => {
       return `${baseUrl}?${params.toString()}`;
    }
 
-   if (problemTestCaseButtonContainer) {
+   if (problemTestCaseSelect) {
       for (let index = 1; index < problemTestCaseLength + 1; index++) {
-         const button = document.createElement('button');
-         button.id = `problemTestCaseButton-${index}`;
-         button.className = 'btn btn-secondary btn-sm me-2 py-0 px-3';
-         button.textContent = `Case ${index}`;
-         button.onclick = () => { showProblemTestCase(index); };
-         problemTestCaseButtonContainer.appendChild(button);
+         const option = document.createElement('option');
+         option.value = index;
+         option.textContent = `Case ${index}`;
+         problemTestCaseSelect.appendChild(option);
       }
+
+      problemTestCaseSelect.addEventListener('change', () => {
+         showProblemTestCase(Number(problemTestCaseSelect.value));
+      });
    }
 
    function showProblemTestCase(idx) {
-      for (let problemTestCase of problemTestCaseElements) {// problem
+      for (let problemTestCase of problemTestCaseElements) {
          problemTestCase.style.display = 'none';
       }
 
@@ -125,18 +127,6 @@ document.addEventListener('DOMContentLoaded', () => {
          }
       }
 
-      for (let i = 1; i < problemTestCaseLength + 1; i++) {
-         const btn = document.getElementById(`problemTestCaseButton-${i}`);
-         if (!btn) {
-            continue;
-         }
-
-         if (i === idx) {
-            btn.classList.replace('btn-outline-secondary', 'btn-secondary');
-         } else {
-            btn.classList.replace('btn-secondary', 'btn-outline-secondary');
-         }
-      }
    };
 
    if (problemTestCaseLength > 0) {

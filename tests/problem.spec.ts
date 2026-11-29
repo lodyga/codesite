@@ -734,6 +734,10 @@ test('validate javascript class with solution1', async ({ page }) => {
 test('assert ui test case data for python method first solution', async ({ page }) => {
     await page.goto('http://127.0.0.1:8000/problems/two-sum/Python/');
 
+    const testCaseSelect = page.locator('#problemTestCaseSelect');
+    await expect(testCaseSelect).toHaveClass(/form-select/);
+    await expect(testCaseSelect.locator('option')).toHaveCount(3);
+
     const firstTestCase = page.locator('#problemTestCase-1');
 
     const input = firstTestCase.locator('div[name="test_case_input_container"]').first();
@@ -743,6 +747,10 @@ test('assert ui test case data for python method first solution', async ({ page 
     await expect(input).toContainText('nums = [2, 7, 11, 15]\ntarget = 9');
     await expect(output).toContainText('[0, 1]');
     await expect(explanation).toContainText('Because nums[0] + nums[1] == 9, we return [0, 1].');
+
+    await testCaseSelect.selectOption('2');
+    await expect(page.locator('#problemTestCase-1')).toBeHidden();
+    await expect(page.locator('#problemTestCase-2')).toBeVisible();
 });
 
 
