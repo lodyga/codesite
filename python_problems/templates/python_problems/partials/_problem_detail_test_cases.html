@@ -1,3 +1,4 @@
+{% load problem_filters %}
 <div class="row mb-1">
   <button class="btn btn-outline-secondary py-0 mb-2"
           type="button"
@@ -62,7 +63,9 @@
                     <span class="badge bg-secondary col-auto">Explanation:</span>
                     <div class="form-control mb-2 col-auto test-case-value"
                          name="test_case_explanation_container">
-                      <code class="text-body d-block" style="white-space: pre-wrap">{{ test_case.explanation }}</code>
+                      <div class="test-case-explanation">
+                        {{ test_case.explanation|safe }}
+                      </div>
                     </div>
                   </div>
                 {% endif %}

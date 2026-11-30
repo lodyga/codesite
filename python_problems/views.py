@@ -1,3 +1,5 @@
+import re
+
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -51,6 +53,7 @@ from .services.problem_helpers import (
     parse_url,
     get_adjacent_slugs,
     sanitize_problem_description,
+    sanitize_html,
     get_filtered_problem_queryset,
 )
 from .services.test_case_parsing import get_field
@@ -360,7 +363,18 @@ class ProblemDetailView(NextUrlMixin, DetailView):
         # Multiple solutions are allowed; use the first ordered solution.
         selected_solution = owner_solutions.first()
 
-        ui_test_cases = get_ui_test_cases(problem, language)
+        ui_test_cases = []
+        
+        for test_case in get_ui_test_cases(problem, language):
+            if test_case.get("explanation"):
+                if not bool(re.match(r"^\s*</?[a-zA-Z][^>]*>", test_case["explanation"])):
+                    test_case["explanation"] = \
+                        "<pre>" + sanitize_html(test_case["explanation"]) + "</pre>"
+                else:
+                    test_case["explanation"] = sanitize_html(test_case["explanation"])
+
+            ui_test_cases.append(test_case)
+
         clipboard_test_cases = get_clipboard_test_cases(problem, language)
         url = parse_url(problem.url)
         source_code = get_placeholder_hello(language)

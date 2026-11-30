@@ -1358,6 +1358,33 @@ class SolutionDetailViewTests(TestCase):
         self.assertContains(response, solution.language)
         self.assertContains(response, solution.owner)
 
+    def test_test_case_explanation_renders_html_and_wraps_plain_text(self):
+        solution = create_sample_solution()
+        create_problem_test_case(
+            problem=solution.problem,
+            explanation="<p>Reasoning</p><pre><code>answer = 1</code></pre>",
+        )
+        create_problem_test_case(
+            problem=solution.problem,
+            order=2,
+            explanation="Plain explanation\nSecond line",
+        )
+
+        response = self.client.get(
+            reverse(
+                "python_problems:problem-detail",
+                kwargs={
+                    "slug": solution.problem.slug,
+                    "language": solution.language.name,
+                },
+            )
+        )
+
+        self.assertContains(response, 'class="test-case-explanation"')
+        self.assertContains(response, "<p>Reasoning</p>")
+        self.assertContains(response, "<pre><code>answer = 1</code></pre>")
+        self.assertContains(response, "<pre>Plain explanation\nSecond line</pre>")
+
     def test_problem_details_include_ai_solve_context(self):
         solution = create_sample_solution()
 

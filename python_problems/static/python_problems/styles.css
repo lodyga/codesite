@@ -390,14 +390,16 @@
   margin: 0.1rem 0.2rem 0.1rem 0;
 }
 
-.problem-description {
+.problem-description,
+.test-case-explanation {
   color: var(--bs-body-color);
   font-size: 0.9rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
-.problem-description> :last-child {
+.problem-description> :last-child,
+.test-case-explanation> :last-child {
   margin-bottom: 0;
 }
 
@@ -406,7 +408,13 @@
 .problem-description h3,
 .problem-description h4,
 .problem-description h5,
-.problem-description h6 {
+.problem-description h6,
+.test-case-explanation h1,
+.test-case-explanation h2,
+.test-case-explanation h3,
+.test-case-explanation h4,
+.test-case-explanation h5,
+.test-case-explanation h6 {
   margin: 1.1rem 0 0.6rem;
   font-weight: 650;
   line-height: 1.35;
@@ -430,20 +438,28 @@
 .problem-description p,
 .problem-description ul,
 .problem-description ol,
-.problem-description blockquote {
+.problem-description blockquote,
+.test-case-explanation p,
+.test-case-explanation ul,
+.test-case-explanation ol,
+.test-case-explanation blockquote {
   margin-bottom: 0.8rem;
 }
 
 .problem-description ul,
-.problem-description ol {
+.problem-description ol,
+.test-case-explanation ul,
+.test-case-explanation ol {
   padding-left: 1.5rem;
 }
 
-.problem-description li+li {
+.problem-description li+li,
+.test-case-explanation li+li {
   margin-top: 0.25rem;
 }
 
-.problem-description code {
+.problem-description code,
+.test-case-explanation code {
   padding: 0.12em 0.35em;
   border-radius: 0.25rem;
   background: var(--bs-tertiary-bg);
@@ -452,7 +468,8 @@
   font-size: 0.88em;
 }
 
-.problem-description pre {
+.problem-description pre,
+.test-case-explanation pre {
   overflow-x: auto;
   padding: 0.8rem;
   border: 1px solid var(--bs-border-color);
@@ -460,18 +477,21 @@
   background: var(--bs-tertiary-bg);
 }
 
-.problem-description pre code {
+.problem-description pre code,
+.test-case-explanation pre code {
   padding: 0;
   background: transparent;
 }
 
-.problem-description blockquote {
+.problem-description blockquote,
+.test-case-explanation blockquote {
   padding-left: 0.8rem;
   border-left: 3px solid var(--bs-border-color);
   color: var(--bs-secondary-color);
 }
 
-.problem-description table {
+.problem-description table,
+.test-case-explanation table {
   display: block;
   width: 100%;
   overflow-x: auto;
@@ -479,19 +499,30 @@
 }
 
 .problem-description th,
-.problem-description td {
+.problem-description td,
+.test-case-explanation th,
+.test-case-explanation td {
   padding: 0.45rem 0.65rem;
   border: 1px solid var(--bs-border-color);
 }
 
-.problem-description th {
+.problem-description th,
+.test-case-explanation th {
   background: var(--bs-tertiary-bg);
   font-weight: 650;
 }
 
-.problem-description img {
+.problem-description img,
+.test-case-explanation img {
   max-width: 100%;
   height: auto;
+}
+
+.test-case-explanation pre {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .problem-description-plain {

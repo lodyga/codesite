@@ -117,16 +117,21 @@ def get_adjacent_slugs(problem, params=None, language_name=None):
     return (prev_problem_slug, next_problem_slug)
 
 
+def sanitize_html(text):
+    clean_text = nh3.clean(
+        text,
+        tags={"p", "b", "pre", "code", "strong",
+              "em", "ul", "ol", "li", "sub", "sup"}
+    )
+    return clean_text
+
+
 def sanitize_problem_description(problem_description):
     description = problem_description.split("<b>Example 1:</b>")[0]
 
     # Html description format without examples.
     if "<b>Example 1:</b>" not in problem_description:
-        clean_description = nh3.clean(
-            description,
-            tags={"p", "code", "strong", "em", "ul", "li", "sub", "sup"}
-        )
-        return [clean_description, "html"]
+        return [sanitize_html(description), "html"]
 
     # Compatibility for text description format with "<b>Example 1:</b>".
     normalized = problem_description.replace("\r\n", "\n")
