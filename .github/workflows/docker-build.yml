@@ -1,4 +1,4 @@
-name: Build and Push Docker Image
+name: Build, Push and Deploy
 
 on:
   push:
@@ -13,10 +13,14 @@ permissions:
 
 jobs:
   build:
-    name: Build and Push
+    name: Build, Push and Deploy
     runs-on: ubuntu-24.04
 
     env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_ZONE: us-central1-a
+      GCE_INSTANCE: instance-20261023-205934
+
       IMAGE: ${{ vars.GAR_LOCATION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GAR_REPOSITORY }}/${{ vars.GAR_IMAGE_NAME }}
 
     steps:
@@ -50,3 +54,12 @@ jobs:
         run: |
           docker push "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:latest"
+
+      - name: Deploy to Google Compute Engine
+        run: |
+          gcloud compute ssh "$GCE_INSTANCE" \
+            --project="$GCP_PROJECT_ID" \
+            --zone="$GCP_ZONE" \
+            --tunnel-through-iap \
+            --quiet \
+            --command="sudo -n bash /home/ukasz/deploy/google.sh '${GITHUB_SHA}'"
