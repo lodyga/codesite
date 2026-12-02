@@ -28,6 +28,26 @@ test('homepage loads', async ({ page }) => {
     await expect(page).toHaveTitle(/CodeSite/i);
 });
 
+test('mirror server search filters by provider and service type', async ({ page }) => {
+    await page.goto('http://127.0.0.1:8000/');
+
+    const search = page.getByRole('searchbox', {
+        name: 'Filter servers by provider or service type',
+    });
+    const oracleGroup = page.locator('[data-server-group]').filter({ hasText: 'Oracle' });
+    const googleGroup = page.locator('[data-server-group]').filter({ hasText: 'Google' });
+    const otherHostsGroup = page.locator('[data-server-group]').filter({ hasText: 'Other hosts' });
+
+    await search.fill('oracle');
+    await expect(oracleGroup.locator('li:visible')).toHaveCount(2);
+    await expect(googleGroup).toBeHidden();
+
+    await search.fill('Webhook');
+    await expect(oracleGroup.locator('li:visible')).toHaveCount(1);
+    await expect(googleGroup.locator('li:visible')).toHaveCount(1);
+    await expect(otherHostsGroup).toBeHidden();
+});
+
 
 test('problem list displays problems', async ({ page }) => {
     await page.goto('http://127.0.0.1:8000/problems/');

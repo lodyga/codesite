@@ -45,11 +45,18 @@
             <p class="section-kicker">Infrastructure</p>
             <h2 id="mirrors-heading">Mirror servers</h2>
           </div>
-          <span class="server-status"><span aria-hidden="true"></span> Available</span>
+          <label class="visually-hidden" for="server-search">Filter servers by provider or service type</label>
+          <input class="server-search"
+                 id="server-search"
+                 type="search"
+                 placeholder="Filter services"
+                 aria-label="Filter servers by provider or service type"
+                 data-server-search>
         </div>
         <p class="section-description">Choose a mirror by its hosting provider.</p>
+        <p class="empty-note" data-server-search-empty hidden>No matching servers.</p>
         <div class="server-groups">
-          <section class="server-group" aria-labelledby="oracle-heading">
+          <section class="server-group" aria-labelledby="oracle-heading" data-server-group>
             <h3 id="oracle-heading">Oracle</h3>
             <ul>
               <li><a href="https://158.101.162.117/"
@@ -60,7 +67,7 @@
                      rel="noopener noreferrer">ARM64 · Nginx · Docker · Actions <span aria-hidden="true">↗</span></a></li>
             </ul>
           </section>
-          <section class="server-group" aria-labelledby="google-heading">
+          <section class="server-group" aria-labelledby="google-heading" data-server-group>
             <h3 id="google-heading">Google</h3>
             <ul>
               <li><a href="https://35.211.222.254/"
@@ -77,7 +84,7 @@
                      rel="noopener noreferrer">Cloud Run · Cloud Build <span aria-hidden="true">↗</span></a></li>
             </ul>
           </section>
-          <section class="server-group" aria-labelledby="other-servers-heading">
+          <section class="server-group" aria-labelledby="other-servers-heading" data-server-group>
             <h3 id="other-servers-heading">Other hosts</h3>
             <ul>
               <li><a href="https://ukasz.eu.pythonanywhere.com/"
@@ -135,4 +142,5 @@
       </section>
     </div>
   </main>
+  <script src="{% static 'core/homepage.js' %}" defer></script>
 {% endblock content %}
