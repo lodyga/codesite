@@ -7,7 +7,7 @@ from django.core.paginator import Paginator
 from django.db.models import Case, Count, IntegerField, Q, Value, When
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import DetailView, ListView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
@@ -522,7 +522,11 @@ class ProblemDetailView(NextUrlMixin, DetailView):
         if "language_id" in request.POST:
             language_id = request.POST.get("language_id")
             language = get_object_or_404(Language, id=language_id)
-            return redirect("python_problems:problem-detail", problem.slug, language.name)
+            problem_url = reverse(
+                "python_problems:problem-detail",
+                args=[problem.slug, language.name],
+            )
+            return redirect(f"{problem_url}#solution-code-panel")
 
         language_id = context["language_id"]
         language = get_object_or_404(Language, id=language_id)

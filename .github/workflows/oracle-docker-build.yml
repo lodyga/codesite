@@ -1,4 +1,4 @@
-name: Build, Push and Deploy
+name: Build, Push and Deploy on Oracle
 
 on:
   push:
@@ -47,7 +47,22 @@ jobs:
             ghcr.io/lodyga/codesite:latest
 
       # Deploy to Oracle VM
-      - name: Deploy to Oracle Compute Instance
+      - name: Deploy to Oracle ARM64
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.ORACLE_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.ORACLE_KNOWN_HOSTS }}
+          ORACLE_HOST: ${{ vars.ORACLE_HOST }}
+          ORACLE_USER: ${{ vars.ORACLE_USER }}
         run: |
-          echo "Deploying ${GITHUB_SHA} to Oracle ARM64 VM"
-          # Deployment command goes here
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/oracle_key
+          chmod 600 ~/.ssh/oracle_key
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/oracle_key \
+            "$ORACLE_USER@$ORACLE_HOST" \
+            "bash /home/ubuntu/deploy/oracle.sh '$GITHUB_SHA'"

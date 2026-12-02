@@ -40,6 +40,17 @@ test('problem detail page loads', async ({ page }) => {
     await expect(page.locator('h1')).toContainText('Two Sum');
 });
 
+test('changing solution language keeps the solution code tab active', async ({ page }) => {
+    await page.goto('http://127.0.0.1:8000/problems/two-sum/Python/');
+    await page.locator('#solution-code-tab').click();
+
+    await page.locator('select[name="language_id"]').selectOption({ label: 'JavaScript' });
+
+    await expect(page).toHaveURL(/#solution-code-panel$/);
+    await expect(page.locator('#solution-code-tab')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#solution-code-panel')).toHaveClass(/active/);
+});
+
 
 test('user can log in', async ({ page }) => {
     await page.goto('http://127.0.0.1:8000/accounts/login/');

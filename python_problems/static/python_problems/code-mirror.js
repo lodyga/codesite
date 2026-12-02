@@ -119,6 +119,14 @@ document.addEventListener('DOMContentLoaded', () => {
       });
    });
 
+   const initialTab = window.location.hash === '#solution-code-panel'
+      ? document.getElementById('solution-code-tab')
+      : document.getElementById('code-editor-tab');
+
+   if (initialTab) {
+      activateCodeWorkspaceTab(initialTab);
+   }
+
    const solutionCodeTab = document.getElementById('solution-code-tab');
 
    if (solutionCodeTab) {
