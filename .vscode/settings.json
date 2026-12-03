@@ -10,7 +10,8 @@
     ],
     "python.envFile": "${workspaceFolder}/.env",
     "search.exclude": {
-        ".django5env/**": true,
+        "**/.django5env/**": true,
+        "**/migrations/**": true,
     },
     "python.defaultInterpreterPath": "${workspaceFolder}/.django5env/bin/python",
     "python-envs.pythonProjects": [

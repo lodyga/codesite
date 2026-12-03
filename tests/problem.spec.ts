@@ -71,6 +71,22 @@ test('changing solution language keeps the solution code tab active', async ({ p
     await expect(page.locator('#solution-code-panel')).toHaveClass(/active/);
 });
 
+test('problem navigation keeps the active code tab', async ({ page }) => {
+    await page.goto('http://127.0.0.1:8000/problems/two-sum/Python/');
+
+    const nextProblemLink = page.locator(
+        '.problem-workspace-navigation__next a'
+    ).filter({ hasText: 'Next' });
+    await expect(nextProblemLink).toBeVisible();
+
+    await page.locator('#solution-code-tab').click();
+    await expect(nextProblemLink).toHaveAttribute('href', /#solution-code-panel$/);
+    await nextProblemLink.click();
+
+    await expect(page.locator('#solution-code-tab')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#solution-code-panel')).toHaveClass(/active/);
+});
+
 
 test('user can log in', async ({ page }) => {
     await page.goto('http://127.0.0.1:8000/accounts/login/');

@@ -1,3 +1,4 @@
+import json
 from python_problems.models import ProblemType
 from .test_case_parsing import get_field, serialize
 from .previews import unpack_linked_list_payload
@@ -14,6 +15,7 @@ def build_test_case_expression(problem, test_case_data, language):
     'serialize_binary_tree(solution.invertTree(build_binary_tree([4, 2, 7, 1, 3, 6, 9])))'
     'serialize_linked_list(solution.reverseList(build_linked_list([1, 2, 3, 4, 5])))'
     """
+    # When test case is in json.
 
     language_name = get_language_name(language)
     adapter = LANGUAGE_ADAPTERS[language_name]
@@ -72,9 +74,23 @@ def get_test_case_input_expression(problem, language):
     ['solution.twoSum([2, 7, 11, 15], 9)', ...]
     """
     test_cases = problem.get_shared_testcases(include_hidden=True)
-
     return [build_test_case_expression(problem, test_case.data, language)
             for test_case in test_cases]
+    
+    # todo
+    # JSON test cases
+    test_cases = problem.get_shared_testcases(include_hidden=True)
+    res = []
+
+    for test_case in test_cases:
+        # [test_case.data["inputs"], test_case.data["output"]]
+        res.append(build_test_case_expression(
+            problem,
+            test_case.data,
+            language
+        ))
+
+    return res
 
 
 def get_test_case_expected_expression(problem, language):

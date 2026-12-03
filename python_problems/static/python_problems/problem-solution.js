@@ -118,12 +118,15 @@ document.addEventListener('DOMContentLoaded', () => {
    for (let index = 1; index < solutionLength + 1; index++) {
       const button = document.createElement('button');
       button.id = `solutionButton-${index}`;
-      button.className = 'btn btn-outline-secondary btn-sm me-2 py-0 px-3';
+      button.className = 'btn btn-outline-secondary btn-sm px-3';
       button.textContent = `Solution ${index}`;
       button.onclick = () => {
          showSolution(index);
       };
-      solutionButtonContainer.appendChild(button);
+      solutionButtonContainer.insertBefore(
+         button,
+         document.getElementById('solution-create-btn'),
+      );
    }
 
 
@@ -136,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const languageId = languageSelect?.value || solutionCreateBtn.dataset.languageId;
       const redirectUrl = solutionCreateBtn.dataset.redirectUrl;
       const createButton = document.createElement('a');
-      createButton.className = 'btn btn-outline-secondary btn-sm py-0 px-3';
+      createButton.className = 'btn btn-outline-secondary btn-sm px-3';
       createButton.textContent = '+';
 
       if (createUrl && problemId && languageId) {

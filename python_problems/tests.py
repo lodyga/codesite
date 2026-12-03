@@ -1300,6 +1300,7 @@ class SolutionDetailViewTests(TestCase):
                     "language": "language_placeholder",
                 },
             )
+            + "#solution-code-panel"
             + '"',
         )
         self.assertContains(response, 'name="language"')
@@ -1894,7 +1895,7 @@ class SolutionCreateViewTests(TestCase):
         next_url = reverse(
             "python_problems:problem-detail",
             kwargs={"slug": self.problem.slug, "language": self.language.name},
-        )
+        ) + "#solution-code-panel"
 
         response = self.client.get(
             reverse("python_problems:solution-create"),
@@ -1964,7 +1965,7 @@ class SolutionCreateViewTests(TestCase):
         )
         self.assertEqual(
             response.url,
-            f"{next_url}?solution_id={solution.id}",
+            f"{next_url.split('#')[0]}?solution_id={solution.id}#solution-code-panel",
         )
 
     def test_create_solution_sets_owner(self):
@@ -2038,6 +2039,7 @@ class SolutionUpdateViewTests(TestCase):
                 },
             )
             + f"?solution_id={self.solution.id}"
+            + "#solution-code-panel"
         )
         response = self.client.post(
             reverse(

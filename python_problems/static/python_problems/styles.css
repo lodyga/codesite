@@ -631,15 +631,76 @@
   padding: 1rem;
 }
 
-.solution-controls {
+.solution-editor-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  align-items: end;
+  gap: 0.75rem 1rem;
   margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.35rem;
 }
 
-.solution-controls .col-auto {
-  margin-bottom: 0 !important;
+.solution-context-controls,
+.solution-editor-controls,
+.solution-editor-actions,
+.solution-selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.solution-context-controls {
+  flex: 1 1 28rem;
+}
+
+.solution-control {
+  min-width: 8rem;
+}
+
+.solution-add-control {
+  min-width: 10rem;
+}
+
+.solution-toolbar-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}
+
+.solution-editor-controls {
+  flex: 0 0 100%;
+  order: 1;
+}
+
+.solution-selector {
+  gap: 0;
+}
+
+.solution-selector .btn,
+#solution-create-btn .btn {
+  border-radius: 0;
+}
+
+.solution-selector .btn:first-child {
+  border-radius: 0.25rem 0 0 0.25rem;
+}
+
+#solution-create-btn .btn {
+  border-radius: 0 0.25rem 0.25rem 0;
+}
+
+.solution-editor-actions {
+  margin-left: auto;
+}
+
+.solution-editor {
+  position: relative;
 }
 
 .solution-code-panel .CodeMirror {
@@ -689,6 +750,22 @@
 
   .code-editor-actions .btn {
     flex: 1;
+  }
+
+  .solution-editor-toolbar,
+  .solution-context-controls,
+  .solution-editor-controls,
+  .solution-editor-actions {
+    align-items: stretch;
+  }
+
+  .solution-control,
+  .solution-editor-actions {
+    flex: 1 1 100%;
+  }
+
+  .solution-editor-actions .btn {
+    flex: 1 1 auto;
   }
 
   .code-area-container .CodeMirror {

@@ -86,6 +86,9 @@ document.addEventListener('DOMContentLoaded', () => {
    codeEditor.setSize(null, 'auto');
 
    const codeWorkspaceTabs = document.querySelectorAll('.code-workspace-tab');
+   const problemNavigationLinks = document.querySelectorAll(
+      '.problem-workspace-navigation__next a[href]'
+   );
 
    function activateCodeWorkspaceTab(tab) {
       const targetSelector = tab.dataset.bsTarget;
@@ -104,6 +107,12 @@ document.addEventListener('DOMContentLoaded', () => {
          candidate.setAttribute('aria-selected', String(isActive));
          candidatePanel?.classList.toggle('active', isActive);
          candidatePanel?.classList.toggle('show', isActive);
+      });
+
+      problemNavigationLinks.forEach((link) => {
+         const linkUrl = new URL(link.getAttribute('href'), window.location.origin);
+         linkUrl.hash = targetSelector;
+         link.setAttribute('href', `${linkUrl.pathname}${linkUrl.search}${linkUrl.hash}`);
       });
 
       if (tab.id === 'solution-code-tab') {

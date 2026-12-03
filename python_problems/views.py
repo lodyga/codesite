@@ -488,7 +488,8 @@ class ProblemDetailView(NextUrlMixin, DetailView):
                 if output["stderr"]:
                     output_container.append(
                         ("Stderr", (output["stderr"], "text-body")))
-                elif "stdout" in output:
+                
+                elif button_pressed != "validate" and "stdout" in output:
                     output_container.append(
                         ("Stdout", (output["stdout"], "text-body")))
 
@@ -644,7 +645,10 @@ class SolutionCreate(LoginRequiredMixin, NextUrlMixin, CreateView):
             if key != "solution_id"
         ]
         query.append(("solution_id", str(self.object.id)))
-        return urlunsplit(parsed_url._replace(query=urlencode(query)))
+        return urlunsplit(parsed_url._replace(
+            query=urlencode(query),
+            fragment=parsed_url.fragment or "solution-code-panel",
+        ))
 
     def get_initial(self):
         initial = super().get_initial()

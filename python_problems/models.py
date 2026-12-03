@@ -139,13 +139,14 @@ class ProblemTestCase(models.Model):
         on_delete=models.CASCADE,
         related_name="testcases"
     )
-    data = models.JSONField(default=list)
+    order = models.PositiveIntegerField(default=1)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE
     )
+    
+    data = models.JSONField(default=list)
     is_hidden = models.BooleanField(default=False)
-    order = models.PositiveIntegerField(default=1)
     explanation = models.TextField(blank=True)
 
     class Meta:

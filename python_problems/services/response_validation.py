@@ -64,8 +64,10 @@ def compare_output_and_expected(
     return True
 
 
-def get_output_data(response, test_case_size):
-    test_case_size = len(test_case_size)
+def load_output_data(response, test_cases):
+    test_case_size = len(test_cases)
+    stdout = response["stdout"]
+    # pop stdout 
     stdout = response.pop("stdout")
     output_serialized_data = stdout.strip().splitlines()[-test_case_size:]
 
@@ -74,6 +76,8 @@ def get_output_data(response, test_case_size):
         for line in output_serialized_data
     ]
 
+    # todo
+    # JSON test cases
     # for void println(const vector<char>& values) {} in json_serializer.cpp when "'"
     # import ast
     # return [
@@ -98,7 +102,7 @@ def validate_response(response, problem, button_pressed) -> None:
         get_field(problem_test_case.data, "expected")
         for problem_test_case in problem_test_cases
     ]
-    output_data = get_output_data(response, problem_test_cases)
+    output_data = load_output_data(response, problem_test_cases)
 
     if compare_output_and_expected(
             input_data,

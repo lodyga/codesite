@@ -109,11 +109,21 @@ class ProblemForm(forms.ModelForm):
 
     def clean_shared_test_cases(self):
         raw_value = self.cleaned_data.get("shared_test_cases", "")
+
+        # test cases in JSON format
+        # try:
+        #     data = json.loads(raw_value)
+        #     return data
+        # except:
+        #     pass
+
+        # old format
         lines = [line.strip()
                  for line in raw_value.splitlines()
                  if line.strip()]
 
         parsed_test_cases = []
+        
         for index, line in enumerate(lines, start=1):
             try:
                 data = json.loads(line)

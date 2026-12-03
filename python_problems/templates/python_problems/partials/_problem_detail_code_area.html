@@ -12,13 +12,13 @@
             <div class="code-editor-toolbar">
               <span class="code-editor-language"><i class="fas fa-code"></i> {{ language }}</span>
               <div class="code-editor-actions">
-                <button class="btn btn-sm btn-outline-secondary {% if language_id > 2 and language_id < 6 %}d-none{% endif %}"
+                <button class="btn btn-sm btn-warning {% if language_id > 2 and language_id < 6 %}d-none{% endif %}"
                         id="run-code-button"
                         name="run_code_button"
                         title="Run current code: `Ctrl + '`"
                         type="button"
                         value="True">
-                  Run
+                  Run code
                   <span class="spinner-border spinner-border-sm d-none" id="run-code-button-spinner"></span>
                 </button>
                 <button class="btn btn-sm btn-primary {% if language_id > 2 and language_id < 6 %}d-none{% endif %}"

@@ -35,7 +35,67 @@
 # Remove Duplicates from Sorted Array: judge test solution and mutated input
 
 
+
 """
+get_field(
+old
+{"data": [[[2, 7, 11, 15], 9], [0, 1]], "is_hidden": false, "explanation": ""}
+{"data": [[[3, 2, 4], 6], [1, 2]], "is_hidden": false, "explanation": ""}
+{"data": [[[3, 3], 6], [0, 1]], "is_hidden": false, "explanation": ""}
+
+
+[
+  {"data": {"inputs": [[2, 7, 11, 15], 9], "expected": [0, 1]}, "is_hidden": false, "explanation": "", "complexity": {"time": "O(n)", "space": "O(n)"}, "tags": {"dataStructure": ["hash map"], "algorithm": ["iteration"]}},
+  {"data": {"inputs": [[3, 2, 4], 6], "expected": [1, 2]}, "is_hidden": false, "explanation": "", "complexity": {"time": "O(n)", "space": "O(n)"}, "tags": {"dataStructure": ["hash map"], "algorithm": ["iteration"]}}
+]
+
+{
+   "data": {
+      "input": [[3, 2, 4], 6],
+      "output": [1, 2]
+   },
+   "is_hidden": false,
+   "explanation": "",
+
+   "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+   },
+   "tags": {
+      "dataStructure": [
+         "hash map"
+      ],
+      "algorithm": [
+         "iteration"
+      ]
+   }
+}
+
+
+{
+   "data": {
+      "operations": ["TimeMap", "set", "get", "get", "set", "get", "get"],
+      "arguments": [[], ["foo", "bar", 1], ["foo", 1], ["foo", 3], ["foo", "bar2", 4], ["foo", 4], ["foo", 5]],
+      "expected": [null, null, "bar", "bar", null, "bar2", "bar2"]
+   },
+   "is_hidden": false,
+   "explanation": "",
+
+   "complexity": {
+      "time": "O(n)",
+      "space": "O(n)"
+   },
+   "tags": {
+      "dataStructure": [
+         "hash map"
+      ],
+      "algorithm": [
+         "iteration"
+      ]
+   }
+}
+
+
 Preview:
 
 {

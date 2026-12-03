@@ -1,12 +1,10 @@
 <div class="solution-code-panel">
-  <div class="solution-controls">
-    <div class="col-auto mb-2">
-      <form method="post">
+  <div class="solution-editor-toolbar">
+    <div class="solution-context-controls">
+      <form method="post" class="solution-control">
         {% csrf_token %}
-        <label for="solution-owner-id" class="mb-2">
-          <b>Author:</b>
-        </label>
-        <select class="form-select"
+        <label for="solution-owner-id" class="solution-toolbar-label">Author</label>
+        <select class="form-select form-select-sm"
                 id="solution-owner-id"
                 name="solution_owner_id"
                 onchange="this.form.submit()">
@@ -16,14 +14,10 @@
           {% endfor %}
         </select>
       </form>
-    </div>
-    <div class="col-auto mb-2">
-      <form method="post">
+      <form method="post" class="solution-control">
         {% csrf_token %}
-        <label for="language-id" class="mb-2">
-          <b>Language:</b>
-        </label>
-        <select class="form-select"
+        <label for="language-id" class="solution-toolbar-label">Language</label>
+        <select class="form-select form-select-sm"
                 id="language-id"
                 name="language_id"
                 onchange="this.form.submit()">
@@ -33,10 +27,9 @@
           {% endfor %}
         </select>
       </form>
-    </div>
-    {% if user.is_authenticated %}
-      <div class="col-auto mb-2">
+      {% if user.is_authenticated %}
         <form id="add-solution-form"
+              class="solution-control solution-add-control"
               method="get"
               action="{% url 'python_problems:solution-create' %}">
           <input type="hidden" name="problem" value="{{ problem.id }}">
@@ -44,12 +37,10 @@
           <input type="hidden"
                  id="add-solution-next-url"
                  name="next"
-                 value="{% url 'python_problems:problem-detail' problem_slug language %}"
-                 data-url-template="{% url 'python_problems:problem-detail' problem_slug 'language_placeholder' %}">
-          <label for="add-solution-language-id" class="mb-2">
-            <b>Add solution:</b>
-          </label>
-          <select class="form-select"
+                 value="{% url 'python_problems:problem-detail' problem_slug language %}#solution-code-panel"
+                 data-url-template="{% url 'python_problems:problem-detail' problem_slug 'language_placeholder' %}#solution-code-panel">
+          <label for="add-solution-language-id" class="solution-toolbar-label">Add solution</label>
+          <select class="form-select form-select-sm"
                   id="add-solution-language-id"
                   name="language"
                   required>
@@ -59,48 +50,49 @@
             {% endfor %}
           </select>
         </form>
-      </div>
-    {% endif %}
-  </div>
-  {% if owner_solutions %}
-    {# Placeholder for buttons: [Solution1], [Solution2] ..., [+] #}
-    <div class="d-flex justify-content-start">
-      <div class="col col-auto" id="solution-button-container"></div>
-      {% if user.is_authenticated %}
-        <div class="col col-auto"
-             id="solution-create-btn"
-             data-create-url="{% url 'python_problems:solution-create' %}"
-             data-problem-id="{{ solution.problem_id }}"
-             data-language-id="{{ language_id }}"
-             data-redirect-url="{% url 'python_problems:problem-detail' problem_slug language %}"></div>
       {% endif %}
     </div>
-    <div class="position-relative">
-      <div class="position-absolute end-0 mt-5 me-5 d-flex flex-column gap-1"
-           style="z-index: 10">
+    {% if owner_solutions %}
+      <div class="solution-editor-controls">
+        <div class="solution-selector"
+             id="solution-button-container"
+             role="group"
+             aria-label="Choose solution">
+          {% if user.is_authenticated %}
+            <div id="solution-create-btn"
+                 data-create-url="{% url 'python_problems:solution-create' %}"
+                 data-problem-id="{{ solution.problem_id }}"
+                 data-language-id="{{ language_id }}"
+                 data-redirect-url="{% url 'python_problems:problem-detail' problem_slug language %}#solution-code-panel">
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="solution-editor-actions" aria-label="Solution actions">
         <button id="copy-solution-btn" class="btn btn-sm btn-secondary" type="button">
           <i class="far fa-copy"></i> Copy
         </button>
-        {% csrf_token %}
         <button id="copy-validate-solution-btn"
                 class="btn btn-sm btn-secondary"
                 data-bs-target="#code-editor-tab"
                 type="button">
           <i class="far fa-industry"></i> Validate
         </button>
-        {% if user.is_authenticated and owner_solutions %}
+        {% if user.is_authenticated %}
           {% with first_solution=owner_solutions|first %}
-            <div class="col-auto mb-2">
-              <a id="solutionUpdateLink"
-                 class="btn btn-sm btn-secondary d-none"
-                 data-current-user-id="{{ user.id }}"
-                 data-url-template="{% url 'python_problems:solution-update' 0 %}"
-                 data-next-url="{{ request.get_full_path }}"
-                 href="{% url 'python_problems:solution-update' first_solution.id %}?next={{ request.get_full_path|urlencode }}"><i class="far fa-edit"></i> Update</a>
-            </div>
+            <a id="solutionUpdateLink"
+               class="btn btn-sm btn-secondary d-none"
+               data-current-user-id="{{ user.id }}"
+               data-url-template="{% url 'python_problems:solution-update' 0 %}"
+               data-next-url="{{ request.get_full_path }}#solution-code-panel"
+               href="{% url 'python_problems:solution-update' first_solution.id %}?next={{ request.get_full_path|urlencode }}%23solution-code-panel"><i class="far fa-edit"></i> Update</a>
           {% endwith %}
         {% endif %}
       </div>
+    {% endif %}
+  </div>
+  {% if owner_solutions %}
+    <div class="solution-editor">
       <textarea id="solution-content-container"></textarea>
       {# Stored quick in-page solutions: Solution1, Solution2 ... #}
       {% for solution in owner_solutions %}

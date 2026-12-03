@@ -78,10 +78,15 @@ def serialize(value, language, data_type=None) -> str:
             return ""
 
 
+# todo
+# When all test cases in json this should be removed.
 def get_field(data, key):
-    if isinstance(data, dict):
+    # JSON test case format.
+    if isinstance(data, dict) and key in data:
         return data[key]
 
+
+    # old list format to be removed
     elif isinstance(data, list):
         idx_map = {
             "inputs": 0,
