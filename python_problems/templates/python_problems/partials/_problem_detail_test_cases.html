@@ -59,13 +59,19 @@
                   </div>
                 </div>
                 {% if test_case.explanation %}
-                  <div class="col-auto">
+                  <div class="col-12">
                     <span class="badge bg-secondary col-auto">Explanation:</span>
+                    <button class="btn btn-link btn-sm p-0 ms-1 test-case-explanation-wrap-toggle"
+                            type="button"
+                            aria-label="Disable word wrap"
+                            title="Disable word wrap"
+                            aria-controls="testCaseExplanation-{{ forloop.counter }}">
+                      <i class="fas fa-text-width" aria-hidden="true"></i>
+                    </button>
                     <div class="form-control mb-2 col-auto test-case-value"
                          name="test_case_explanation_container">
-                      <div class="test-case-explanation">
-                        {{ test_case.explanation|safe }}
-                      </div>
+                      <div id="testCaseExplanation-{{ forloop.counter }}"
+                           class="test-case-explanation is-wrapped">{{ test_case.explanation|safe }}</div>
                     </div>
                   </div>
                 {% endif %}

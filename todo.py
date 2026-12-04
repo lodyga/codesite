@@ -1,11 +1,4 @@
-# format metadata like json in update problem
-# enable word wrap disable word wrap with icons
-# swap examples in description with test cases or just remove them, maybe mark first test cases as examples
-# server availability ping, 
-# quick search in mirror servers by provider or architecture
-# restrict ai to only solving problem related questions
 # if tests failed, result vs expected
-
 
 # Task Scheduler C++ input list to vector, JS add queue
 # Design Tweeter C++
@@ -34,6 +27,7 @@
 # preview, show more, also fix data display when types are now known, after all previews are fixed,  cheapest-flights-within-k-stops
 # Remove Duplicates from Sorted Array: judge test solution and mutated input
 
+# server availability ping, 
 
 
 """

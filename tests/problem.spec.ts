@@ -790,10 +790,19 @@ test('assert ui test case data for python method first solution', async ({ page 
     const input = firstTestCase.locator('div[name="test_case_input_container"]').first();
     const output = firstTestCase.locator('div[name="test_case_output_container"]').first();
     const explanation = firstTestCase.locator('div[name="test_case_explanation_container"]').first();
+    const wordWrapToggle = firstTestCase.getByRole('button', { name: 'Disable word wrap' });
 
     await expect(input).toContainText('nums = [2, 7, 11, 15]\ntarget = 9');
     await expect(output).toContainText('[0, 1]');
     await expect(explanation).toContainText('Because nums[0] + nums[1] == 9, we return [0, 1].');
+    await expect(explanation.locator('.test-case-explanation')).toHaveClass(/is-wrapped/);
+
+    await wordWrapToggle.click();
+    await expect(explanation.locator('.test-case-explanation')).not.toHaveClass(/is-wrapped/);
+    await expect(firstTestCase.getByRole('button', { name: 'Enable word wrap' })).toBeVisible();
+
+    await firstTestCase.getByRole('button', { name: 'Enable word wrap' }).click();
+    await expect(explanation.locator('.test-case-explanation')).toHaveClass(/is-wrapped/);
 
     await testCaseSelect.selectOption('2');
     await expect(page.locator('#problemTestCase-1')).toBeHidden();

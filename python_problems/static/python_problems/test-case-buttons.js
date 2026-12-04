@@ -35,6 +35,20 @@ document.addEventListener('DOMContentLoaded', () => {
       });
    }
 
+   document.querySelectorAll('.test-case-explanation-wrap-toggle').forEach((toggle) => {
+      const explanation = document.getElementById(toggle.getAttribute('aria-controls'));
+      const icon = toggle.querySelector('i');
+
+      toggle.addEventListener('click', () => {
+         const isWrapped = explanation.classList.toggle('is-wrapped');
+         const label = isWrapped ? 'Disable word wrap' : 'Enable word wrap';
+         toggle.setAttribute('aria-label', label);
+         toggle.title = label;
+         icon.classList.toggle('fa-text-width', isWrapped);
+         icon.classList.toggle('fa-align-left', !isWrapped);
+      });
+   });
+
    initializeTestCaseValueToggles();
 
    // Collapsable paragraph.

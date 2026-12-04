@@ -4,6 +4,7 @@ from django.urls import reverse
 import os
 from python_problems.models import Language
 from core.scripts import (
+    is_programming_problem_related,
     test_cohere_connection,
     test_gemini_connection,
     test_mistral_connection,
@@ -58,6 +59,30 @@ class LogoutRedirectTests(TestCase):
         response = self.client.post(reverse("logout"), {"next": current_path})
 
         self.assertRedirects(response, current_path, fetch_redirect_response=False)
+
+
+class AIProgrammingScopeTests(TestCase):
+    def test_accepts_programming_problem_questions(self):
+        questions = [
+            "Implement a binary search in Python",
+            "Why does this code raise a TypeError?",
+            "```python\nprint('hello')\n```",
+            "Explain the time complexity of quicksort",
+        ]
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertTrue(is_programming_problem_related(question))
+
+    def test_rejects_general_conversation(self):
+        questions = [
+            "Tell me a joke",
+            "What is the weather today?",
+            "Write me a poem",
+            "What is the capital of France?",
+        ]
+        for question in questions:
+            with self.subTest(question=question):
+                self.assertFalse(is_programming_problem_related(question))
 
 
 class AIProviderConnectionTests(TestCase):

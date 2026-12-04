@@ -359,6 +359,9 @@
 
 .problem-metadata-card {
   padding-bottom: 0.35rem;
+  color: var(--bs-body-color);
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
 .workspace-card .row {
@@ -396,6 +399,34 @@
   font-size: 0.9rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
+}
+
+.test-case-explanation {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.test-case-explanation.is-wrapped,
+.test-case-explanation.is-wrapped pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.test-case-explanation.is-wrapped pre {
+  overflow-x: hidden;
+}
+
+.test-case-explanation-wrap-toggle {
+  vertical-align: middle;
+}
+
+.test-case-explanation:not(.is-wrapped) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.test-case-explanation:not(.is-wrapped) pre {
+  overflow-x: visible;
 }
 
 .problem-description> :last-child,

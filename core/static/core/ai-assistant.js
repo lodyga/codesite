@@ -164,8 +164,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
    }
 
-   // Send a message to the backend. Passing a message sends it without replacing
-   // the text currently being composed by the user.
    async function sendMessage(
       message = chatUserInput.value.trim(), clearUserInput = true) {
       if (!message || activeEventSource) return;
