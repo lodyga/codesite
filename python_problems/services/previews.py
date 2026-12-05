@@ -19,31 +19,36 @@ def draw_grid(data, parameter_name, parameter_type):
     if not is_grid_shape(data):
         return
 
+    punctuation = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~'
     rows = len(data)
     cols = len(data[0])
     chars = {str(char) for line in data for char in line}
     char_map = {}
 
-    # if all(char.isalpha() for char in chars):
-    #     return
 
-    match len(chars):
-        case 1 | 2 | 3:
-            char_map = {
-                '-1': '█',
-                '0': '·',
-                '1': '■',
-                '2': 'X',
-                "2147483647": '∞',
-                "-2147483648": '-∞',
-                "9223372036854775807": '∞',
-                "9223372036854775808": '-∞',
-                'O': 'O',
-                'X': 'X'
-            }
-        case _:
-            char_map = {char: char for char in chars}
-            char_map['-1'] = '█'
+    # Probably should be a separate function to map chars.
+    # If all chars are punctuation.
+    if all(char in punctuation for char in chars):
+        char_map = {char: char for char in punctuation}
+
+    else:
+        match len(chars):
+            case 1 | 2 | 3:
+                char_map = {
+                    '-1': '█',
+                    '0': '·',
+                    '1': '■',
+                    '2': 'X',
+                    "2147483647": '∞',
+                    "-2147483648": '-∞',
+                    "9223372036854775807": '∞',
+                    "9223372036854775808": '-∞',
+                    'O': 'O',
+                    'X': 'X'
+                }
+            case _:
+                char_map = {char: char for char in chars}
+                char_map['-1'] = '█'
 
     grid = ""
     max_col_lens = [0] * cols

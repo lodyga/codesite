@@ -809,6 +809,14 @@ test('assert ui test case data for python method first solution', async ({ page 
     await expect(page.locator('#problemTestCase-2')).toBeVisible();
 });
 
+test('problem page selects the test case in the URL fragment', async ({ page }) => {
+    await page.goto('http://127.0.0.1:8000/problems/two-sum/Python/#problemTestCase-2');
+
+    await expect(page.locator('#problemTestCaseSelect')).toHaveValue('2');
+    await expect(page.locator('#problemTestCase-1')).toBeHidden();
+    await expect(page.locator('#problemTestCase-2')).toBeVisible();
+});
+
 
 test('assert ui test case data for python class first solution', async ({ page }) => {
     await page.goto('http://127.0.0.1:8000/problems/min-stack/Python/');

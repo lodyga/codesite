@@ -1382,6 +1382,7 @@ class SolutionDetailViewTests(TestCase):
         )
 
         self.assertContains(response, 'class="test-case-explanation is-wrapped"')
+        self.assertContains(response, 'data-test-case-collapsible')
         self.assertContains(response, "<p>Reasoning</p>")
         self.assertContains(response, "<pre><code>answer = 1</code></pre>")
         self.assertContains(response, "<pre>Plain explanation\nSecond line</pre>")

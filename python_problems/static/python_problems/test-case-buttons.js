@@ -17,7 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
          }
 
-         const valueId = `test-case-value-${index + 1}`;
+         if (value.nextElementSibling?.classList.contains('test-case-value-toggle')) {
+            return;
+         }
+
+         const valueId = value.id || `test-case-value-${index + 1}`;
          value.id = valueId;
 
          const toggle = document.createElement('button');
@@ -74,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
       problemTestCaseToggle.setAttribute('aria-expanded', 'false');
    });
 
-   function buildActionUrl(linkElement, problemTestCaseId) {
+   function buildActionUrl(linkElement, problemTestCaseId, selectedTestCaseElementId) {
       if (!linkElement?.dataset.urlTemplate) {
          return null;
       }
@@ -87,13 +91,16 @@ document.addEventListener('DOMContentLoaded', () => {
          || currentUrl.searchParams.get('next')
          || window.location.pathname
       );
+      const nextUrlWithSelectedTestCase = nextUrl
+         ? `${nextUrl.split('#')[0]}#${selectedTestCaseElementId}`
+         : '';
 
-      if (!nextUrl) {
+      if (!nextUrlWithSelectedTestCase) {
          return baseUrl;
       }
 
       const params = new URLSearchParams({
-         next: nextUrl,
+         next: nextUrlWithSelectedTestCase,
       });
 
       return `${baseUrl}?${params.toString()}`;
@@ -119,6 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const selectedProblemTestCase = document.getElementById(`problemTestCase-${idx}`);
       selectedProblemTestCase.style.display = 'block';
+      problemTestCaseSelect.value = String(idx);
+      initializeTestCaseValueToggles();
 
       if (problemTestCaseUpdateLink) {
          const selectedProblemTestCaseId = selectedProblemTestCase?.dataset.problemTestCaseId || '';
@@ -132,7 +141,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
          if (isSharedCase && isCurrentUserOwner && selectedProblemTestCaseId) {
             problemTestCaseUpdateLink.classList.remove('d-none');
-            const updateHref = buildActionUrl(problemTestCaseUpdateLink, selectedProblemTestCaseId);
+            const updateHref = buildActionUrl(
+               problemTestCaseUpdateLink,
+               selectedProblemTestCaseId,
+               selectedProblemTestCase.id
+            );
             if (updateHref) {
                problemTestCaseUpdateLink.href = updateHref;
             }
@@ -144,7 +157,9 @@ document.addEventListener('DOMContentLoaded', () => {
    };
 
    if (problemTestCaseLength > 0) {
-      showProblemTestCase(1);
+      const hashTestCase = document.getElementById(window.location.hash.slice(1));
+      const hashTestCaseIndex = Array.from(problemTestCaseElements).indexOf(hashTestCase);
+      showProblemTestCase(hashTestCaseIndex >= 0 ? hashTestCaseIndex + 1 : 1);
    }
 
    if (copyProblemTestCasesBtn) {
