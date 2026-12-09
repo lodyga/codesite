@@ -25,12 +25,10 @@ def draw_grid(data, parameter_name, parameter_type):
     chars = {str(char) for line in data for char in line}
     char_map = {}
 
-
     # Probably should be a separate function to map chars.
     # If all chars are punctuation.
     if all(char in punctuation for char in chars):
         char_map = {char: char for char in punctuation}
-
     else:
         match len(chars):
             case 1 | 2 | 3:
@@ -169,13 +167,13 @@ def _parse_edge_list(data, directed, vertex_count):
     for edge in data:
         if (
             not isinstance(edge, list)
-            or len(edge) != 2
+            or len(edge) < 2
             or type(edge[0]) is not int
             or type(edge[1]) is not int
         ):
             return
 
-        start, end = edge
+        start, end = edge[: 2]  # when (from, to, weight)
         if vertex_count is not None and (
             start < 0 or end < 0 or start >= vertex_count or end >= vertex_count
         ):

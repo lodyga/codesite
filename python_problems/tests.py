@@ -739,7 +739,7 @@ class ProblemScriptTests(TestCase):
 
     def test_draw_graph_rejects_invalid_data_and_truncates(self):
         self.assertIsNone(draw_graph(
-            [[0, 1, 2]], "edges", "edge_list", False))
+            [[0], [1], [2]], "edges", "edge_list", False))
         self.assertIsNone(draw_graph(
             [[0, 1], [0, 0]], "matrix", "adjacency_matrix", False))
 
@@ -1119,7 +1119,7 @@ class ProblemIndexViewTests(TestCase):
         self.assertEqual(response.context["page_obj"].paginator.per_page, 5)
         self.assertEqual(page_titles, sorted(page_titles))
 
-    def test_language_filter_forms_preserve_current_page(self):
+    def test_search_form_resets_page_and_language_filter_preserves_it(self):
         response = self.client.get(
             reverse("python_problems:problem-index"),
             {"page": 2, "problems_per_page": 1},
@@ -1127,10 +1127,13 @@ class ProblemIndexViewTests(TestCase):
 
         self.assertEqual(response.context["page_obj"].number, 2)
         content = response.content.decode()
-        for form_id in ("search_bar", "problemLanguageFilter"):
-            form = content.split(f'id="{form_id}"', 1)[
-                1].split("</form>", 1)[0]
-            self.assertIn('name="page" value="2"', form)
+        search_form = content.split('id="search_bar"', 1)[
+            1].split("</form>", 1)[0]
+        language_filter_form = content.split('id="problemLanguageFilter"', 1)[
+            1].split("</form>", 1)[0]
+        self.assertIn('name="page" value="1"', search_form)
+        self.assertNotIn('name="page" value="2"', search_form)
+        self.assertIn('name="page" value="2"', language_filter_form)
 
     def test_language_filter_uses_last_available_page_when_current_page_is_too_high(self):
         for index in range(3):

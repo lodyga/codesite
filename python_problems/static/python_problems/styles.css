@@ -198,6 +198,11 @@
   overflow: hidden;
 }
 
+.test-case-value[name="test_case_input_container"] code,
+.test-case-value[name="test_case_output_container"] code {
+  overflow-wrap: anywhere;
+}
+
 .test-case-value.is-expanded {
   max-height: none;
 }

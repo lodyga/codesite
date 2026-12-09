@@ -794,6 +794,8 @@ test('assert ui test case data for python method first solution', async ({ page 
 
     await expect(input).toContainText('nums = [2, 7, 11, 15]\ntarget = 9');
     await expect(output).toContainText('[0, 1]');
+    await expect(input.locator('code')).toHaveCSS('overflow-wrap', 'anywhere');
+    await expect(output.locator('code')).toHaveCSS('overflow-wrap', 'anywhere');
     await expect(explanation).toContainText('Because nums[0] + nums[1] == 9, we return [0, 1].');
     await expect(explanation.locator('.test-case-explanation')).toHaveClass(/is-wrapped/);
 

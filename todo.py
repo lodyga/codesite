@@ -1,4 +1,9 @@
+# word wrap for input/output
+
 # if tests failed, result vs expected
+# draw_grid preview should be a generated in frontend to be able to switch between actual data and ascii data ('1': '■',)
+# multpile answers accepted: Sort Characters By Frequency; (result_ans in [expected_ans1, expected_ans2])
+# Construct Binary Tree from Inorder and Postorder Traversal
 
 # Task Scheduler C++ input list to vector, JS add queue
 # Design Tweeter C++
@@ -27,7 +32,41 @@
 # preview, show more, also fix data display when types are now known, after all previews are fixed,  cheapest-flights-within-k-stops
 # Remove Duplicates from Sorted Array: judge test solution and mutated input
 
-# server availability ping, 
+"""
+mutate input check + output check
+String Compression
+
+return type is list of linked lists
+Split Linked List in Parts
+{
+    "problem_type": "linked_list", 
+    "method_name": "toJestZle", 
+    "parameters": [{"name": "head", "type": "linked_list"}], 
+    "return_type": "linked_list", 
+    "comparison_type": "equal"
+}
+[[[[1, 2, 3], 5]], [[1],[2],[3],[],[]]]
+[[[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 3]], [[1,2,3,4],[5,6,7],[8,9,10]]]
+
+
+Linked List and Binary Tree in data input
+Linked List in Binary Tree
+{
+"problem_type": ["linked_list", "binary_tree"], 
+"method_name": "toJestZle", 
+"parameters": [
+{"name": "head", "type": "linked_list"}, 
+{"name": "root", "type": "binary_tree"}], 
+"return_type": "bool", 
+"comparison_type": "equal"
+}
+
+maybe build graph from [[1,2,3],[0,2],[0,1,3],[0,2]] -> 0: {1, 2, 3}, ...
+
+input like [1,[4,[6]]]  Flatten Nested List Iterator
+
+Operations on Tree  problem type: [class, birany tree], and no preview
+"""
 
 
 """
