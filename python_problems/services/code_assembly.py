@@ -95,6 +95,7 @@ def attach_utils(source_code, language, problem_type, is_in_place):
                 "utils"
             ) + "\n"
 
+    # todo now
     match problem_type:
         case ProblemType.LINKED_LIST:
             source_code = get_utility(
@@ -264,11 +265,24 @@ def build_validation_in_place_payload(source_code, language, test_cases, metadat
         inputs_list.append(get_field(test_case.data, "inputs"))
         expected_list.append(get_field(test_case.data, "expected"))
 
+    # serialize input with types
+    lines = []
+    for values in inputs_list:
+        line = []
+        for (value, parameter) in zip(values, parameters):
+            serialized_value = serialize(value, language, parameter["type"])
+            line.append(serialized_value)
+        lines.append("[" + ", ".join(line) + "]")
+    serialized_input = "[" + ", ".join(lines) + "]"
+
+    # serialize input without types
+    # serialized_input = serialize(inputs_list, language)
+    
     match language_name:
         case "Python" | "JavaScript":
             main_payload_list = (
                 [
-                    f'{adapter.naming.inputs_list} = {serialize(inputs_list, language)}',
+                    f'{adapter.naming.inputs_list} = {serialized_input}',
                     f'{adapter.run_tests_function}(solution.{method_name})'
                 ]
             )
@@ -277,7 +291,7 @@ def build_validation_in_place_payload(source_code, language, test_cases, metadat
             main_payload_list = (
                 [
                     "using TestCase = " + cpp_type_tuple + ";",
-                    f"vector<TestCase> {adapter.naming.inputs_list} = {serialize(inputs_list, language)};",
+                    f"vector<TestCase> {adapter.naming.inputs_list} = {serialized_input};",
                     f"{adapter.run_tests_function}(solution, &Solution::{method_name}, inputs_list);"
                 ]
             )
@@ -324,6 +338,7 @@ def attach_validation_payload(problem, source_code, language, button_pressed):
     metadata = problem.metadata
     problem_type = metadata["problem_type"]
 
+    # todo now
     if metadata.get("in_place", False):
         source_code = build_validation_in_place_payload(
             source_code,

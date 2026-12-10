@@ -538,7 +538,7 @@ class ProblemScriptTests(TestCase):
             "problem_type": ProblemType.FUNCTION,
             "comparison_type": "exact",
             "method_name": "numIslands",
-            "parameters": [{"name": "grid", "type": "grid"}],
+            "parameters": [{"name": "grid", "type": "list[list[int]]"}],
             "return_type": "int",
         }
         problem.save(update_fields=["metadata"])
@@ -1384,11 +1384,13 @@ class SolutionDetailViewTests(TestCase):
             )
         )
 
-        self.assertContains(response, 'class="test-case-explanation is-wrapped"')
+        self.assertContains(
+            response, 'class="test-case-explanation is-wrapped"')
         self.assertContains(response, 'data-test-case-collapsible')
         self.assertContains(response, "<p>Reasoning</p>")
         self.assertContains(response, "<pre><code>answer = 1</code></pre>")
-        self.assertContains(response, "<pre>Plain explanation\nSecond line</pre>")
+        self.assertContains(
+            response, "<pre>Plain explanation\nSecond line</pre>")
 
     def test_problem_details_include_ai_solve_context(self):
         solution = create_sample_solution()

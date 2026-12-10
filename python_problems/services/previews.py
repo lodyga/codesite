@@ -2,21 +2,8 @@ import binarytree
 from python_problems.models import ProblemType
 
 
-def is_grid_shape(data):
-    if not data:
-        return
-
-    for row in data:
-        if not row or not isinstance(row, list):
-            return
-        if len(row) != len(data[0]):
-            return
-
-    return True
-
-
 def draw_grid(data, parameter_name, parameter_type):
-    if not is_grid_shape(data):
+    if not parameter_type.startswith("list[list["):
         return
 
     punctuation = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~'
@@ -371,46 +358,15 @@ def draw_ascii(
     if problem_type == ProblemType.GRAPH:
         return
 
-    match parameter_type:
-        case "int":
-            return
-        case "list[list[int]]":
-            return draw_grid(data, parameter_name, parameter_type)
-
-    # This part to be remove because all data should have type.
+    # todo
     match parameter_type:
         case ProblemType.LINKED_LIST:
             return draw_linked_list(data, parameter_name)
         case ProblemType.BINARY_TREE:
             return draw_tree(data, parameter_name)
+        case "int":
+            return
         case "list[int]":
             return draw_list(data, parameter_name)
-        case "list[list[int]]" | "list[list[string]]" | "grid":
+        case "list[list[int]]" | "list[list[string]]":
             return draw_grid(data, parameter_name, parameter_type)
-
-    if (
-        problem_type == ProblemType.BINARY_TREE
-        and isinstance(data, list)
-    ):
-        bt = binarytree.build2(data).__str__()
-        return (parameter_name, bt)
-
-    elif (
-        problem_type == ProblemType.LINKED_LIST
-        and isinstance(data, list)
-    ):
-        return draw_linked_list(data, parameter_name)
-
-    # for grid/matrix/board-like data
-    # When in-place method returns void there is no parameter type.
-    elif (
-        problem_type not in (
-            ProblemType.BINARY_TREE,
-            ProblemType.LINKED_LIST,
-            ProblemType.GRAPH,
-        )
-        and data
-        and isinstance(data, list)
-        and isinstance(data[0], list)
-    ):
-        return draw_grid(data, parameter_name, parameter_type)

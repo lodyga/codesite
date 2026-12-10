@@ -25,12 +25,12 @@ def get_class_ui_test_cases(problem):
         display_input = "(" + display_input + ")"
 
         ui_test_cases.append({
+            "explanation": explanation,
             "id": test_case.id,
-            "owner_id": test_case.owner_id,
-            "source": "shared",
             "input": display_input,
             "output": expected,
-            "explanation": explanation,
+            "owner_id": test_case.owner_id,
+            "source": "shared",
         })
 
     return ui_test_cases
@@ -57,10 +57,14 @@ def get_method_ui_test_cases(problem, language):
         if (not parameters or len(parameters) != len(inputs)):
             raise ValueError("Parameters and inputs length mismatch.")
 
-        display_input = "\n".join(
-            f'{parameter["name"]} = {serialize(value, language)}'
-            for parameter, value in zip(parameters, inputs)
-        )
+        display_input = []
+
+        for parameter, value in zip(parameters, inputs):
+            serialized_value = serialize(value, language, parameter["type"])
+            line = f'{parameter["name"]} = {serialized_value}'
+            display_input.append(line)
+
+        raw_display_input = "\n".join(display_input)
 
         if graph_metadata:
             vertex_count_parameter = graph_metadata.get(
@@ -94,20 +98,21 @@ def get_method_ui_test_cases(problem, language):
         ):
             preview_data.append(preview)
 
-        expected = serialize(expected, language)
+        expected = serialize(
+            expected,
+            language,
+            metadata["return_type"]
+        )
+
         ui_item = {
+            "explanation": problem_test_case.explanation,
             "id": problem_test_case.id,
-            "owner_id": problem_test_case.owner_id,
-            "source": "shared",
-            "input": display_input,
+            "input": raw_display_input,
             "output": expected,
+            "owner_id": problem_test_case.owner_id,
+            "preview": preview_data,
+            "source": "shared",
         }
-
-        if preview_data:
-            ui_item["preview"] = preview_data
-
-        if problem_test_case.explanation:
-            ui_item["explanation"] = problem_test_case.explanation
 
         ui_test_cases.append(ui_item)
 

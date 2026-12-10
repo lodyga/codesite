@@ -1,5 +1,3 @@
-# word wrap for input/output
-
 # if tests failed, result vs expected
 # draw_grid preview should be a generated in frontend to be able to switch between actual data and ascii data ('1': '■',)
 # multpile answers accepted: Sort Characters By Frequency; (result_ans in [expected_ans1, expected_ans2])

@@ -5,8 +5,6 @@ from python_problems.models import Problem, ProblemType
 
 
 def get_problem_metadata(problem):
-    # Not needed.
-    # Metadata checked in viwew.py
     if problem.metadata is None:
         raise ValueError("No problem metadata.")
 

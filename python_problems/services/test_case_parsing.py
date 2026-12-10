@@ -59,6 +59,7 @@ def serialize_java(items):
     return json.dumps(items)
 
 
+# todo maybe force data_type
 def serialize(value, language, data_type=None) -> str:
     """
     [2, 7, 11, 15] => '[2, 7, 11, 15]'

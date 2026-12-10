@@ -100,11 +100,18 @@ def get_test_case_expected_expression(problem, language):
     test_cases = problem.get_shared_testcases(include_hidden=True)
     test_case_expected = []
 
+    metadata = get_problem_metadata(problem)
+    data_type = metadata["return_type"]
+    # if (isinstance, str):
+    #     data_type = [data_type]
+    # todo: 
+
     for test_case in test_cases:
 
         expected = serialize(
             get_field(test_case.data, "expected"),
-            language
+            language,
+            data_type
         )
         test_case_expected.append(expected)
 

@@ -52,6 +52,7 @@ class Language(models.Model):
         return self.name
 
 
+# todo now
 class ProblemType(models.TextChoices):
     FUNCTION = ("function", "Function")
     CLASS = ("class", "Class Design")
