@@ -76,7 +76,6 @@ def load_output_data(response, test_cases):
         for line in output_serialized_data
     ]
 
-    # todo
     # JSON test cases
     # for void println(const vector<char>& values) {} in json_serializer.cpp when "'"
     # import ast
@@ -90,7 +89,7 @@ def validate_response(response, problem, button_pressed) -> None:
     if button_pressed != "validate":
         return
 
-    metadata = problem.metadata
+    signature = problem.signature
     problem_test_cases = problem.get_shared_testcases(
         include_hidden=True
     )
@@ -108,7 +107,7 @@ def validate_response(response, problem, button_pressed) -> None:
             input_data,
             output_data,
             expected_data,
-            metadata["comparison_type"],
+            problem.comparison_type,
             problem.slug
     ):
         response["result"] = "Tests passed!"

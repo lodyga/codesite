@@ -1,7 +1,7 @@
-from python_problems.models import ProblemType
+from python_problems.models import InterfaceType, ProblemType
 from .test_case_parsing import get_field, serialize
 from .previews import draw_ascii
-from .problem_helpers import get_problem_metadata
+from .problem_helpers import get_problem_signature
 
 
 def get_class_ui_test_cases(problem):
@@ -39,14 +39,14 @@ def get_class_ui_test_cases(problem):
 # Meaby split test cases and previes test cases?
 def get_method_ui_test_cases(problem, language):
     test_cases = problem.get_shared_testcases(include_hidden=True)
-    metadata = get_problem_metadata(problem)
-    problem_type = metadata["problem_type"]
-    parameters = metadata["parameters"]
+    signature = get_problem_signature(problem)
+    problem_type = problem.problem_type
+    parameters = signature["parameters"]
     graph_vertex_count = None
-    graph_metadata = None
+    graph_config = None
 
     if problem_type == ProblemType.GRAPH:
-        graph_metadata = metadata
+        graph_config = problem.graph_config
     ui_test_cases = []
 
     for problem_test_case in test_cases:
@@ -66,9 +66,8 @@ def get_method_ui_test_cases(problem, language):
 
         raw_display_input = "\n".join(display_input)
 
-        if graph_metadata:
-            vertex_count_parameter = graph_metadata.get(
-                "graph_vertex_count_parameter")
+        if graph_config:
+            vertex_count_parameter = graph_config.get("vertex_count_parameter")
             if vertex_count_parameter:
                 graph_vertex_count = next(
                     (
@@ -84,7 +83,7 @@ def get_method_ui_test_cases(problem, language):
                 problem_type,
                 parameter["name"],
                 parameter["type"],
-                graph_metadata,
+                graph_config,
                 graph_vertex_count,
             ):
                 preview_data.append(preview)
@@ -93,15 +92,15 @@ def get_method_ui_test_cases(problem, language):
             expected,
             problem_type,
             None,  # Better output type/parameter name?
-            metadata["return_type"],
-            graph_metadata,
+            signature["return_type"],
+            graph_config,
         ):
             preview_data.append(preview)
 
         expected = serialize(
             expected,
             language,
-            metadata["return_type"]
+            signature["return_type"]
         )
 
         ui_item = {
@@ -126,10 +125,8 @@ def get_ui_test_cases(problem, language):
     For binary tree preview
     [([...], [...], <serialized binary tree>), ...]
     """
-    metadata = get_problem_metadata(problem)
-    problem_type = metadata["problem_type"]
 
-    if problem_type == ProblemType.CLASS:
+    if problem.interface_type == InterfaceType.CLASS:
         return get_class_ui_test_cases(problem)
     else:
         return get_method_ui_test_cases(problem, language)

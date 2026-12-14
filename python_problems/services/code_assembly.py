@@ -3,7 +3,7 @@ import sys
 from codesite.settings import DJANGO_ENV
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from python_problems.models import ProblemType
+from python_problems.models import InterfaceType, ProblemType
 from .languages import get_language_name, LANGUAGE_ADAPTERS
 from .test_case_parsing import get_field, serialize
 from .test_case_expression import get_test_case_input_expression
@@ -81,7 +81,7 @@ def get_utility(filename, directory):
     return utility
 
 
-def attach_utils(source_code, language, problem_type, is_in_place):
+def attach_utils(source_code, language, interface_type, problem_type, is_in_place):
     language_name = get_language_name(language)
     adapter = LANGUAGE_ADAPTERS[language_name]
 
@@ -96,6 +96,15 @@ def attach_utils(source_code, language, problem_type, is_in_place):
             ) + "\n"
 
     # todo now
+    match interface_type:
+        case InterfaceType.CLASS:
+            class_utils = get_utility(
+                adapter.class_design.utils_file,
+                "utils"
+            )
+            cleaned_utils = clean_python_types(class_utils)
+            source_code = source_code + "\n" + cleaned_utils
+
     match problem_type:
         case ProblemType.LINKED_LIST:
             source_code = get_utility(
@@ -108,14 +117,6 @@ def attach_utils(source_code, language, problem_type, is_in_place):
                 adapter.binary_tree.utils_file,
                 "utils"
             ) + "\n" + source_code
-
-        case ProblemType.CLASS:
-            class_utils = get_utility(
-                adapter.class_design.utils_file,
-                "utils"
-            )
-            cleaned_utils = clean_python_types(class_utils)
-            source_code = source_code + "\n" + cleaned_utils
 
     match language_name:
         case "Python":
@@ -193,7 +194,7 @@ def attach_cpp_print(source_code):
     return source_code + utility
 
 
-def build_validation_payload(problem, source_code, language, metadata) -> str:
+def build_validation_payload(problem, source_code, language, signature) -> str:
     # test_cases [('solution.twoSum([2, 7, 11, 15], 9)', '[0, 1]'), ...]
     # =>
     # 'print(json.dumps(solution.twoSum([2, 7, 11, 15], 9)))'
@@ -201,7 +202,8 @@ def build_validation_payload(problem, source_code, language, metadata) -> str:
     # Java: System.out.println(Arrays.toString(solution.twoSum(new int[] {2, 7, 11, 15}, 9)));
 
     test_case_input = get_test_case_input_expression(problem, language)
-    method_name = metadata["method_name"]
+    method_name = problem.method_name
+
     language_name = get_language_name(language)
     adapter = LANGUAGE_ADAPTERS[language_name]
     test_case_expressions = []
@@ -253,9 +255,9 @@ def get_cpp_type_tuple(parameters: list) -> str:
     return "tuple<" + ", ".join(types) + ">"
 
 
-def build_validation_in_place_payload(source_code, language, test_cases, metadata):
-    method_name = metadata["method_name"]
-    parameters = metadata["parameters"]
+def build_validation_in_place_payload(problem, source_code, language, test_cases, signature):
+    method_name = problem.method_name
+    parameters = signature["parameters"]
     language_name = get_language_name(language)
     adapter = LANGUAGE_ADAPTERS[language_name]
     inputs_list = []
@@ -277,7 +279,7 @@ def build_validation_in_place_payload(source_code, language, test_cases, metadat
 
     # serialize input without types
     # serialized_input = serialize(inputs_list, language)
-    
+
     match language_name:
         case "Python" | "JavaScript":
             main_payload_list = (
@@ -309,7 +311,7 @@ def build_validation_in_place_payload(source_code, language, test_cases, metadat
     return source_code + main_block
 
 
-def build_validation_class_payload(source_code, language, test_cases, metadata):
+def build_validation_class_payload(source_code, language, test_cases, class_name):
     language_name = get_language_name(language)
     adapter = LANGUAGE_ADAPTERS[language_name]
     operations_list = []
@@ -325,7 +327,7 @@ def build_validation_class_payload(source_code, language, test_cases, metadata):
         f"{source_code}\n"
         f'{adapter.naming.operations_list} = {serialize(operations_list, language)}\n'
         f'{adapter.naming.arguments_list} = {serialize(arguments_list, language)}\n'
-        f'{adapter.run_tests_function}({metadata["class_name"]}, 'f'{adapter.naming.operations_list}, {adapter.naming.arguments_list})\n'
+        f'{adapter.run_tests_function}({class_name}, 'f'{adapter.naming.operations_list}, {adapter.naming.arguments_list})\n'
     )
 
     return updated_code
@@ -335,36 +337,36 @@ def attach_validation_payload(problem, source_code, language, button_pressed):
     if button_pressed == "run":
         return source_code
 
-    metadata = problem.metadata
-    problem_type = metadata["problem_type"]
+    interface_type = problem.interface_type
 
-    # todo now
-    if metadata.get("in_place", False):
-        source_code = build_validation_in_place_payload(
-            source_code,
-            language,
-            problem.testcases,
-            metadata,
-        )
-    elif problem_type == ProblemType.CLASS:
+    if interface_type == InterfaceType.CLASS:
         source_code = build_validation_class_payload(
             source_code,
             language,
             problem.testcases,
-            metadata
+            problem.class_name,
+        )
+
+    elif problem.is_in_place:
+        source_code = build_validation_in_place_payload(
+            problem,
+            source_code,
+            language,
+            problem.testcases,
+            problem.signature,
         )
     else:
         source_code = build_validation_payload(
             problem,
             source_code,
             language,
-            metadata,
+            problem.signature,
         )
 
     return source_code
 
 
-def attach_problem_type_header(source_code, problem_type, language):
+def attach_problem_type_header(source_code, interface_type, problem_type, language):
     """
     Return problem type definition snippet.
     """

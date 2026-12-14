@@ -16,7 +16,7 @@ from .response_validation import (
     validate_response,
 )
 from .problem_helpers import (
-    get_problem_metadata,
+    get_problem_signature,
 )
 
 
@@ -109,14 +109,16 @@ def execute_code(
         language,
         button_pressed="run"
 ):
-    metadata = get_problem_metadata(problem)
-    problem_type = metadata["problem_type"]
-    is_in_place = metadata.get("in_place", False)
+    signature = get_problem_signature(problem)
+    interface_type = problem.interface_type
+    problem_type = problem.problem_type
+    is_in_place = problem.is_in_place
 
     source_code = clean_python_types(source_code)
     source_code = attach_utils(
         source_code,
         language,
+        interface_type,
         problem_type,
         is_in_place,
     )

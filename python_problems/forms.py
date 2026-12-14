@@ -1,7 +1,39 @@
 import json
 from django import forms
 from django.core.exceptions import ValidationError
-from .models import Problem, Solution, ProblemTestCase, ProblemType
+from .models import Problem, Solution, ProblemTestCase, InterfaceType, ProblemType
+
+
+def _contains_json_object(value):
+    if isinstance(value, dict):
+        return True
+    if isinstance(value, list):
+        return any(_contains_json_object(item) for item in value)
+    return False
+
+
+def _format_shared_test_cases(value, level=0):
+    indentation = "  " * level
+    if isinstance(value, dict):
+        if not value:
+            return "{}"
+        entries = [
+            f'{"  " * (level + 1)}{json.dumps(key, ensure_ascii=False)}: '
+            f'{_format_shared_test_cases(item, level + 1)}'
+            for key, item in value.items()
+        ]
+        return "{\n" + ",\n".join(entries) + f"\n{indentation}" + "}"
+    if isinstance(value, list):
+        if not value:
+            return "[]"
+        if not any(_contains_json_object(item) for item in value):
+            return json.dumps(value, ensure_ascii=False, separators=(", ", ": "))
+        entries = [
+            f'{"  " * (level + 1)}{_format_shared_test_cases(item, level + 1)}'
+            for item in value
+        ]
+        return "[\n" + ",\n".join(entries) + f"\n{indentation}" + "]"
+    return json.dumps(value, ensure_ascii=False)
 
 
 class PrettyJSONField(forms.JSONField):
@@ -19,25 +51,24 @@ class PrettyJSONField(forms.JSONField):
 
 
 class ProblemForm(forms.ModelForm):
-    metadata = PrettyJSONField(
+    signature = PrettyJSONField(
         required=False,
-        help_text="Problem metadata",
+        help_text="Function parameters and return type.",
     )
-    argument_names = forms.CharField(
+    graph_config = PrettyJSONField(
         required=False,
-        widget=forms.Textarea(attrs={"rows": 2}),
-        help_text='Optional JSON list of argument names. Example: ["nums", "target"]',
+        help_text=(
+            'Optional graph preview settings, e.g. '
+            '{"parameter": "edges", "representation": "edge_list", '
+            '"vertex_count_parameter": "n", "directed": false}.'
+        ),
     )
     shared_test_cases = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={"rows": 8}),
         help_text=(
-            'One JSON test case per line. Either raw data, e.g. '
-            '{"inputs": [[2, 7, 11, 15], 9], "expected": [0, 1]}, '
-            'or linked-list payload with cycle metadata, e.g. '
-            '{"inputs": [{"values": [3, 2, 0, -4], "cycle_position": 1}], "expected": true}, '
-            'or object with attributes, e.g. '
-            '{"data": {"inputs": [[2, 7, 11, 15], 9], "expected": [0, 1]}, "is_hidden": false, "explanation": ""}'
+            'A JSON array of test-case objects. Each item needs a "data" field; '
+            '"is_hidden" and "explanation" are optional.'
         ),
         label="Test cases",
     )
@@ -50,30 +81,39 @@ class ProblemForm(forms.ModelForm):
             "difficulty",
             "description",
             "tags",
-            "metadata",
+            "signature",
+            "interface_type",
             "problem_type",
             "method_name",
-            "argument_names",
+            "class_name",
             "comparison_type",
+            "is_in_place",
+            "graph_config",
         ]
 
     def __init__(self, *args, **kwargs):
         self.current_user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
 
-        self._set_problem_type_dependent_fields()
+        self._set_interface_type_dependent_fields()
 
-        metadata_field = self.fields["metadata"]
-        metadata_field.widget.attrs.update({
+        signature_field = self.fields["signature"]
+        signature_field.widget.attrs.update({
             "rows": 16,
             "class": "form-control font-monospace",
             "spellcheck": "false",
         })
-
-        if self.instance.pk and self.instance.argument_names:
-            self.initial["argument_names"] = json.dumps(
-                self.instance.argument_names
-            )
+        graph_config_field = self.fields["graph_config"]
+        graph_config_field.widget.attrs.update({
+            "rows": 8,
+            "class": "form-control font-monospace",
+            "spellcheck": "false",
+        })
+        self.fields["shared_test_cases"].widget.attrs.update({
+            "rows": 16,
+            "class": "form-control font-monospace",
+            "spellcheck": "false",
+        })
 
         if self.instance.pk:
             shared_test_cases = self.instance.get_shared_testcases(
@@ -84,57 +124,74 @@ class ProblemForm(forms.ModelForm):
                     owner=self.current_user
                 )
 
-            self.fields["shared_test_cases"].initial = "\n".join(
-                json.dumps({
-                    "data": test_case.data,
-                    "is_hidden": test_case.is_hidden,
-                    "explanation": test_case.explanation,
-                })
-                for test_case in shared_test_cases
+            self.fields["shared_test_cases"].initial = _format_shared_test_cases(
+                [
+                    {
+                        "data": test_case.data,
+                        "is_hidden": test_case.is_hidden,
+                        "explanation": test_case.explanation,
+                    }
+                    for test_case in shared_test_cases
+                ]
             )
 
-    def _set_problem_type_dependent_fields(self):
-        problem_type = (
-            self.data.get("problem_type")
+    def _set_interface_type_dependent_fields(self):
+        interface_type = (
+            self.data.get("interface_type")
             if self.is_bound
-            else self.initial.get("problem_type", self.instance.problem_type)
+            else self.initial.get("interface_type", self.instance.interface_type)
         )
-        should_disable = problem_type == ProblemType.CLASS
+        is_class_interface = interface_type == InterfaceType.CLASS
 
-        for field_name in ("method_name", "argument_names"):
-            if should_disable:
-                self.fields[field_name].widget.attrs["disabled"] = "disabled"
-            else:
-                self.fields[field_name].widget.attrs.pop("disabled", None)
+        if is_class_interface:
+            self.fields["method_name"].widget.attrs["disabled"] = "disabled"
+        else:
+            self.fields["method_name"].widget.attrs.pop("disabled", None)
+
+        if is_class_interface:
+            self.fields["class_name"].widget.attrs.pop("disabled", None)
+        else:
+            self.fields["class_name"].widget.attrs["disabled"] = "disabled"
 
     def clean_shared_test_cases(self):
-        raw_value = self.cleaned_data.get("shared_test_cases", "")
+        raw_value = self.cleaned_data.get("shared_test_cases", "").strip()
+        if not raw_value:
+            return []
 
-        # test cases in JSON format
-        # try:
-        #     data = json.loads(raw_value)
-        #     return data
-        # except:
-        #     pass
-
-        # old format
-        lines = [line.strip()
-                 for line in raw_value.splitlines()
-                 if line.strip()]
+        try:
+            data = json.loads(raw_value)
+        except json.JSONDecodeError:
+            # Keep accepting the previous one-test-case-per-line format.
+            lines = [line.strip()
+                     for line in raw_value.splitlines() if line.strip()]
+            test_cases = []
+            for index, line in enumerate(lines, start=1):
+                try:
+                    test_cases.append(json.loads(line))
+                except json.JSONDecodeError as exc:
+                    raise ValidationError(
+                        f"Line {index} is not valid JSON: {exc.msg}"
+                    ) from exc
+        else:
+            if data == []:
+                return []
+            if (
+                isinstance(data, list)
+                and all(
+                    isinstance(test_case, dict) and "data" in test_case
+                    for test_case in data
+                )
+            ):
+                test_cases = data
+            else:
+                test_cases = [data]
 
         parsed_test_cases = []
-        
-        for index, line in enumerate(lines, start=1):
-            try:
-                data = json.loads(line)
-            except json.JSONDecodeError as exc:
-                raise ValidationError(
-                    f"Line {index} is not valid JSON: {exc.msg}"
-                ) from exc
 
+        for index, data in enumerate(test_cases, start=1):
             if (not isinstance(data, list) and not isinstance(data, dict)):
                 raise ValidationError(
-                    f"Line {index} must be a JSON list or object."
+                    f"Test case {index} must be a JSON list or object."
                 )
 
             # Backward compatible format: raw test case payload as list/dict.
@@ -152,15 +209,15 @@ class ProblemForm(forms.ModelForm):
 
             if not isinstance(test_case_data, (list, dict)):
                 raise ValidationError(
-                    f"Line {index} key `data` must be a JSON list or object."
+                    f"Test case {index} key `data` must be a JSON list or object."
                 )
             if not isinstance(is_hidden, bool):
                 raise ValidationError(
-                    f"Line {index} key `is_hidden` must be true/false."
+                    f"Test case {index} key `is_hidden` must be true/false."
                 )
             if not isinstance(explanation, str):
                 raise ValidationError(
-                    f"Line {index} key `explanation` must be a string."
+                    f"Test case {index} key `explanation` must be a string."
                 )
 
             parsed_test_cases.append({
@@ -171,32 +228,16 @@ class ProblemForm(forms.ModelForm):
 
         return parsed_test_cases
 
-    def clean_argument_names(self):
-        if self.cleaned_data.get("problem_type") == ProblemType.CLASS:
-            return None
-
-        raw_value = self.cleaned_data.get("argument_names", "").strip()
-        if not raw_value:
-            return None
-
-        try:
-            argument_names = json.loads(raw_value)
-        except json.JSONDecodeError as exc:
-            raise ValidationError(
-                f'Argument names must be valid JSON: {exc.msg}'
-            ) from exc
-
-        if not isinstance(argument_names, list):
-            raise ValidationError("Argument names must be a JSON list.")
-
-        if not all(isinstance(name, str) and name.strip() for name in argument_names):
-            raise ValidationError(
-                "Each argument name must be a non-empty string.")
-
-        return argument_names
+    def clean_graph_config(self):
+        graph_config = self.cleaned_data.get("graph_config")
+        if graph_config is None:
+            return {}
+        if not isinstance(graph_config, dict):
+            raise ValidationError("Graph configuration must be a JSON object.")
+        return graph_config
 
     def clean_method_name(self):
-        if self.cleaned_data.get("problem_type") == ProblemType.CLASS:
+        if self.cleaned_data.get("interface_type") == InterfaceType.CLASS:
             return ""
 
         method_name = self.cleaned_data.get("method_name")
@@ -212,7 +253,8 @@ class ProblemForm(forms.ModelForm):
         if commit:
             test_case_owner = self.current_user or problem.owner
             if not test_case_owner:
-                raise ValidationError("Problem owner is required to save test cases.")
+                raise ValidationError(
+                    "Problem owner is required to save test cases.")
 
             problem.testcases.filter(owner=test_case_owner).delete()
             ProblemTestCase.objects.bulk_create([

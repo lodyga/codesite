@@ -362,7 +362,7 @@
   padding: 1rem;
 }
 
-.problem-metadata-card {
+.problem-signature-card {
   padding-bottom: 0.35rem;
   color: var(--bs-body-color);
   font-size: 0.9rem;
@@ -387,14 +387,14 @@
   color: var(--bs-primary);
 }
 
-.problem-metadata-card label {
+.problem-signature-card label {
   margin-bottom: 0.25rem !important;
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
-.problem-metadata-card .tags {
+.problem-signature-card .tags {
   margin: 0.1rem 0.2rem 0.1rem 0;
 }
 

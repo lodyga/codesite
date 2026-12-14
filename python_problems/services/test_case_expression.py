@@ -1,9 +1,8 @@
-import json
-from python_problems.models import ProblemType
+from python_problems.models import ProblemType, InterfaceType
 from .test_case_parsing import get_field, serialize
 from .previews import unpack_linked_list_payload
 from .languages import get_language_name, LANGUAGE_ADAPTERS
-from .problem_helpers import get_problem_metadata
+from .problem_helpers import get_problem_signature
 
 
 def build_test_case_expression(problem, test_case_data, language):
@@ -19,14 +18,13 @@ def build_test_case_expression(problem, test_case_data, language):
 
     language_name = get_language_name(language)
     adapter = LANGUAGE_ADAPTERS[language_name]
-    metadata = get_problem_metadata(problem)
+    signature = get_problem_signature(problem)
 
     inputs = get_field(test_case_data, "inputs")
-    parameters = metadata["parameters"]
-    return_type = metadata["return_type"]
+    return_type = signature["return_type"]
     lines = []
 
-    for value, parameters in zip(inputs, metadata["parameters"]):
+    for value, parameters in zip(inputs, signature["parameters"]):
         name, data_type = parameters["name"], parameters["type"]
 
         match data_type:
@@ -60,11 +58,11 @@ def build_test_case_expression(problem, test_case_data, language):
 
     match return_type:
         case ProblemType.LINKED_LIST:
-            res = f'{adapter.linked_list.serialize}(solution.{metadata["method_name"]}({serialized_inputs}))'
+            res = f'{adapter.linked_list.serialize}(solution.{problem.method_name}({serialized_inputs}))'
         case ProblemType.BINARY_TREE:
-            res = f'{adapter.binary_tree.serialize}(solution.{metadata["method_name"]}({serialized_inputs}))'
+            res = f'{adapter.binary_tree.serialize}(solution.{problem.method_name}({serialized_inputs}))'
         case _:
-            res = f'solution.{metadata["method_name"]}({serialized_inputs})'
+            res = f'solution.{problem.method_name}({serialized_inputs})'
 
     return res
 
@@ -76,21 +74,6 @@ def get_test_case_input_expression(problem, language):
     test_cases = problem.get_shared_testcases(include_hidden=True)
     return [build_test_case_expression(problem, test_case.data, language)
             for test_case in test_cases]
-    
-    # todo
-    # JSON test cases
-    test_cases = problem.get_shared_testcases(include_hidden=True)
-    res = []
-
-    for test_case in test_cases:
-        # [test_case.data["inputs"], test_case.data["output"]]
-        res.append(build_test_case_expression(
-            problem,
-            test_case.data,
-            language
-        ))
-
-    return res
 
 
 def get_test_case_expected_expression(problem, language):
@@ -100,14 +83,9 @@ def get_test_case_expected_expression(problem, language):
     test_cases = problem.get_shared_testcases(include_hidden=True)
     test_case_expected = []
 
-    metadata = get_problem_metadata(problem)
-    data_type = metadata["return_type"]
-    # if (isinstance, str):
-    #     data_type = [data_type]
-    # todo: 
-
+    signature = get_problem_signature(problem)
+    data_type = signature["return_type"]
     for test_case in test_cases:
-
         expected = serialize(
             get_field(test_case.data, "expected"),
             language,
@@ -135,10 +113,9 @@ def get_clipboard_test_cases(problem, language):
     """
     => [('solution.twoSum([2, 7, 11, 15], 9)', '[0, 1]'), ...]
     """
-    metadata = get_problem_metadata(problem)
-    problem_type = metadata["problem_type"]
+    interface_type = problem.interface_type
 
-    if problem_type == ProblemType.CLASS:
+    if interface_type == InterfaceType.CLASS:
         return []
 
     language_name = get_language_name(language)

@@ -333,7 +333,7 @@ def draw_ascii(
     problem_type,
     parameter_name,
     parameter_type,
-    graph_metadata=None,
+    graph_config=None,
     graph_vertex_count=None,
 ):
     """
@@ -341,16 +341,16 @@ def draw_ascii(
     """
     if (
         problem_type == ProblemType.GRAPH
-        and graph_metadata
-        and parameter_name == graph_metadata.get("graph_parameter")
+        and graph_config
+        and parameter_name == graph_config.get("parameter")
     ):
-        directed = graph_metadata.get("directed")
+        directed = graph_config.get("directed")
         if type(directed) is not bool:
             return
         return draw_graph(
             data,
             parameter_name,
-            graph_metadata.get("graph_representation"),
+            graph_config.get("representation"),
             directed,
             graph_vertex_count,
         )
@@ -358,7 +358,6 @@ def draw_ascii(
     if problem_type == ProblemType.GRAPH:
         return
 
-    # todo
     match parameter_type:
         case ProblemType.LINKED_LIST:
             return draw_linked_list(data, parameter_name)

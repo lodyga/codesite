@@ -59,7 +59,7 @@ def serialize_java(items):
     return json.dumps(items)
 
 
-# todo maybe force data_type
+# maybe force data_type
 def serialize(value, language, data_type=None) -> str:
     """
     [2, 7, 11, 15] => '[2, 7, 11, 15]'
@@ -79,7 +79,6 @@ def serialize(value, language, data_type=None) -> str:
             return ""
 
 
-# todo
 # When all test cases in json this should be removed.
 def get_field(data, key):
     # JSON test case format.

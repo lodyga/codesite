@@ -12,7 +12,9 @@ from .models import (
     Difficulty,
     Language,
     Problem,
+    InterfaceType,
     ProblemType,
+    ComparisonType,
     Solution,
     Tag,
     ProblemTestCase,
@@ -58,10 +60,7 @@ def create_sample_problem(
         url=url,
         description=description,
         owner=owner,
-        metadata={
-            "problem_type": ProblemType.FUNCTION,
-            "comparison_type": "exact",
-            "method_name": "twoSum",
+        signature={
             "parameters": [
                 {"name": "nums", "type": "list[int]"},
                 {"name": "target", "type": "int"},
@@ -69,6 +68,9 @@ def create_sample_problem(
             "return_type": "list[int]",
         },
     )
+    problem.method_name = "twoSum"
+    problem.comparison_type = "exact",
+    problem.save(update_fields=["method_name", "comparison_type"])
     problem.tags.set(tags)
     return problem
 
@@ -198,39 +200,34 @@ class ProblemModelTests(TestCase):
 
 
 class ProblemFormTests(TestCase):
-    def test_problem_form_disables_method_fields_for_class_design(self):
-        form = ProblemForm(initial={"problem_type": ProblemType.CLASS})
+    def test_problem_form_disables_class_name_for_function_interface(self):
+        form = ProblemForm(initial={"interface_type": InterfaceType.FUNCTION})
+
+        self.assertEqual(form.fields["class_name"].widget.attrs.get(
+            "disabled"), "disabled")
+        self.assertIsNone(form.fields["method_name"].widget.attrs.get("disabled"))
+
+    def test_problem_form_disables_method_fields_for_class_interface(self):
+        form = ProblemForm(initial={"interface_type": InterfaceType.CLASS})
 
         self.assertEqual(form.fields["method_name"].widget.attrs.get(
             "disabled"), "disabled")
-        self.assertEqual(form.fields["argument_names"].widget.attrs.get(
-            "disabled"), "disabled")
+        self.assertIsNone(form.fields["class_name"].widget.attrs.get("disabled"))
 
-    def test_problem_form_initial_argument_names_is_json(self):
+    def test_problem_form_initial_signature_is_pretty_json(self):
         problem = create_sample_problem()
-        problem.argument_names = ["nums", "target"]  # type: ignore
-        problem.save(update_fields=["argument_names"])
-
-        form = ProblemForm(instance=problem)
-
-        self.assertEqual(form.initial["argument_names"], '["nums", "target"]')
-
-    def test_problem_form_initial_metadata_is_pretty_json(self):
-        problem = create_sample_problem()
-        problem.metadata = {
-            "problem_type": "function",
+        problem.signature = {
             "parameters": [
                 {"name": "nums", "type": "List[int]"},
             ],
         }
-        problem.save(update_fields=["metadata"])
+        problem.save(update_fields=["signature"])
 
         form = ProblemForm(instance=problem)
 
         self.assertEqual(
-            form["metadata"].value(),
+            form["signature"].value(),
             '{\n'
-            '  "problem_type": "function",\n'
             '  "parameters": [\n'
             '    {\n'
             '      "name": "nums",\n'
@@ -238,6 +235,30 @@ class ProblemFormTests(TestCase):
             '    }\n'
             '  ]\n'
             '}',
+        )
+
+    def test_problem_form_initial_shared_test_cases_is_pretty_json(self):
+        problem = create_sample_problem()
+        owner = problem.owner
+        ProblemTestCase.objects.create(
+            problem=problem,
+            owner=owner,
+            data=[[[2, 7, 11, 15], 9], [0, 1]],
+            is_hidden=False,
+            explanation="",
+        )
+
+        form = ProblemForm(instance=problem, user=owner)
+
+        self.assertEqual(
+            form["shared_test_cases"].value(),
+            '[\n'
+            '  {\n'
+            '    "data": [[[2, 7, 11, 15], 9], [0, 1]],\n'
+            '    "is_hidden": false,\n'
+            '    "explanation": ""\n'
+            '  }\n'
+            ']',
         )
 
     def test_problem_form_saves_problem_testcases(self):
@@ -248,12 +269,12 @@ class ProblemFormTests(TestCase):
             data={
                 "title": "Two Sum",
                 "url": "https://example.com",
-                "difficulty": difficulty.id,  # type: ignore
+                "difficulty": difficulty.id,
                 "description": "Sample problem description",
-                "tags": [tag.id],  # type: ignore
-                "problem_type": ProblemType.FUNCTION,
+                "tags": [tag.id],
+                "interface_type": InterfaceType.FUNCTION,
+                "problem_type": ProblemType.ARRAY,
                 "method_name": "twoSum",
-                "argument_names": '["nums", "target"]',
                 "comparison_type": "exact",
                 "shared_test_cases": (
                     '{"inputs": [[2, 7, 11, 15], 9], "expected": [0, 1]}\n'
@@ -271,7 +292,6 @@ class ProblemFormTests(TestCase):
 
         saved_test_cases = problem.testcases.order_by("order")
         self.assertEqual(saved_test_cases.count(), 2)
-        self.assertEqual(problem.argument_names, ["nums", "target"])
         self.assertEqual(saved_test_cases[0].owner, owner)
         self.assertEqual(
             saved_test_cases[0].data,
@@ -280,27 +300,48 @@ class ProblemFormTests(TestCase):
         self.assertTrue(saved_test_cases[1].is_hidden)
         self.assertEqual(saved_test_cases[1].explanation, "Hidden case")
 
-    def test_problem_form_rejects_invalid_argument_names(self):
+    def test_problem_form_saves_pretty_json_test_case_array(self):
+        owner = create_sample_user("json-array-tester")
         difficulty = Difficulty.objects.create(name="Easy")
         tag = Tag.objects.create(name="Array")
         form = ProblemForm(
             data={
-                "title": "Two Sum",
+                "title": "Array Test Case Format",
                 "url": "https://example.com",
-                "difficulty": difficulty.id,  # type: ignore
+                "difficulty": difficulty.id,
                 "description": "Sample problem description",
-                "tags": [tag.id],  # type: ignore
-                "problem_type": ProblemType.FUNCTION,
-                "method_name": "twoSum",
-                "argument_names": '{"nums": 1}',
+                "tags": [tag.id],
+                "interface_type": InterfaceType.FUNCTION,
+                "problem_type": ProblemType.ARRAY,
+                "method_name": "solve",
                 "comparison_type": "exact",
-                "shared_test_cases": '{"inputs": [[2, 7, 11, 15], 9], "expected": [0, 1]}',
-            }
+                "shared_test_cases": json.dumps(
+                    [
+                        {
+                            "data": {
+                                "inputs": [[2, 7, 11, 15], 9],
+                                "expected": [0, 1],
+                            },
+                            "is_hidden": False,
+                            "explanation": "",
+                        }
+                    ],
+                    indent=2,
+                ),
+            },
+            user=owner,
         )
 
-        self.assertFalse(form.is_valid())
-        self.assertIn("Argument names must be a JSON list.",
-                      form.errors["argument_names"])
+        self.assertTrue(form.is_valid(), form.errors)
+
+        form.instance.owner = owner
+        problem = form.save()
+
+        test_case = problem.testcases.get()
+        self.assertEqual(
+            test_case.data,
+            {"inputs": [[2, 7, 11, 15], 9], "expected": [0, 1]},
+        )
 
     def test_problem_form_clears_method_fields_for_class_design(self):
         owner = create_sample_user("class-tester")
@@ -310,12 +351,12 @@ class ProblemFormTests(TestCase):
             data={
                 "title": "Design Parking System",
                 "url": "https://example.com",
-                "difficulty": difficulty.id,  # type: ignore
+                "difficulty": difficulty.id,
                 "description": "Sample problem description",
-                "tags": [tag.id],  # type: ignore
-                "problem_type": ProblemType.CLASS,
+                "tags": [tag.id],
+                "interface_type": InterfaceType.CLASS,
+                "problem_type": ProblemType.ARRAY,
                 "method_name": "shouldBeIgnored",
-                "argument_names": '["ignored"]',
                 "comparison_type": "exact",
                 "shared_test_cases": '{"inputs": [1, 1, 0], "expected": null}',
             },
@@ -328,7 +369,6 @@ class ProblemFormTests(TestCase):
         problem = form.save()
 
         self.assertEqual(problem.method_name, "")
-        self.assertIsNone(problem.argument_names)
 
     def test_problem_form_accepts_cycle_linked_list_testcases(self):
         owner = create_sample_user("cycle-tester")
@@ -338,12 +378,12 @@ class ProblemFormTests(TestCase):
             data={
                 "title": "Linked List Cycle",
                 "url": "https://example.com",
-                "difficulty": difficulty.id,  # type: ignore
+                "difficulty": difficulty.id,
                 "description": "Detect a cycle in a linked list.",
-                "tags": [tag.id],  # type: ignore
+                "tags": [tag.id],
+                "interface_type": InterfaceType.FUNCTION,
                 "problem_type": ProblemType.LINKED_LIST,
                 "method_name": "hasCycle",
-                "argument_names": '["head"]',
                 "comparison_type": "exact",
                 "shared_test_cases": (
                     '{"inputs": [{"values": [3, 2, 0, -4], "cycle_position": 1}], '
@@ -469,15 +509,15 @@ class Judge0CachingTests(TestCase):
 class ProblemScriptTests(TestCase):
     def test_build_validation_in_place_payload_supports_move_zeroes_problem(self):
         problem = create_sample_problem(title="Move Zeroes")
-        problem.metadata = {
-            "problem_type": ProblemType.FUNCTION,
-            "comparison_type": "exact",
-            "method_name": "moveZeroes",
+        problem.signature = {
             "parameters": [{"name": "nums", "type": "list[int]"}],
             "return_type": "None",
-            "in_place": True,
         }
-        problem.save(update_fields=["metadata"])
+        problem.method_name = "moveZeroes"
+        problem.comparison_type = "exact",
+        problem.is_in_place = True
+        problem.save(update_fields=[
+                     "method_name", "comparison_type", "is_in_place", "signature"])
 
         create_problem_test_case(
             problem=problem,
@@ -489,10 +529,11 @@ class ProblemScriptTests(TestCase):
 
         source_code = "class Solution:\n    pass\n"
         updated_code = build_validation_in_place_payload(
+            problem,
             source_code,
             "Python",
             problem.testcases,
-            problem.metadata,
+            problem.signature,
         )
 
         self.assertIn("\nsolution = Solution()\n", updated_code)
@@ -501,15 +542,15 @@ class ProblemScriptTests(TestCase):
 
     def test_build_validation_in_place_payload_supports_reverse_string_problem(self):
         problem = create_sample_problem(title="Reverse String")
-        problem.metadata = {
-            "problem_type": ProblemType.FUNCTION,
-            "comparison_type": "exact",
-            "method_name": "reverseString",
+        problem.signature = {
             "parameters": [{"name": "letters", "type": "list[str]"}],
             "return_type": "None",
-            "in_place": True,
         }
-        problem.save(update_fields=["metadata"])
+        problem.method_name = "reverseString"
+        problem.comparison_type = "exact",
+        problem.is_in_place = True
+        problem.save(update_fields=[
+                     "method_name", "comparison_type", "is_in_place", "signature"])
 
         create_problem_test_case(
             problem=problem,
@@ -521,10 +562,11 @@ class ProblemScriptTests(TestCase):
 
         source_code = "class Solution:\n    pass\n"
         updated_code = build_validation_in_place_payload(
+            problem,
             source_code,
             "Python",
             problem.testcases,
-            problem.metadata,
+            problem.signature,
         )
 
         self.assertIn("\nsolution = Solution()\n", updated_code)
@@ -534,14 +576,14 @@ class ProblemScriptTests(TestCase):
 
     def test_get_ui_test_cases_supports_number_of_islands_grid_preview(self):
         problem = create_sample_problem(title="Number of Islands")
-        problem.metadata = {
-            "problem_type": ProblemType.FUNCTION,
-            "comparison_type": "exact",
-            "method_name": "numIslands",
+        problem.signature = {
             "parameters": [{"name": "grid", "type": "list[list[int]]"}],
             "return_type": "int",
         }
-        problem.save(update_fields=["metadata"])
+        problem.method_name = "numIslands"
+        problem.comparison_type = "exact",
+        problem.save(update_fields=[
+                     "method_name", "comparison_type", "signature"])
 
         create_problem_test_case(
             problem=problem,
@@ -576,13 +618,14 @@ class ProblemScriptTests(TestCase):
 
     def test_build_validation_class_payload_supports_time_map_problem(self):
         problem = create_sample_problem(title="Time Based Key-Value Store")
-        # problem.problem_type = ProblemType.CLASS
-        problem.metadata = {
-            "problem_type": ProblemType.CLASS,
-            "comparison_type": "exact",
-            "class_name": "TimeMap",
+        problem.signature = {
+            "parameters": [],
+            "return_type": "None",
         }
-        problem.save(update_fields=["problem_type", "metadata"])
+        problem.interface_type = InterfaceType.CLASS
+        problem.class_name = "TimeMap"
+        problem.comparison_type = "exact",
+        problem.save(update_fields=["comparison_type", "signature"])
 
         create_problem_test_case(
             problem=problem,
@@ -606,7 +649,7 @@ class ProblemScriptTests(TestCase):
             source_code,
             "Python",
             problem.testcases,
-            problem.metadata,
+            problem.class_name,
         )
 
         self.assertIn(
@@ -620,16 +663,35 @@ class ProblemScriptTests(TestCase):
         self.assertIn(
             "run_tests(TimeMap, operations_list, arguments_list)", updated_code)
 
+    def test_get_ui_test_cases_uses_class_operations(self):
+        problem = create_sample_problem(title="Class Operations")
+        problem.interface_type = InterfaceType.CLASS
+        problem.class_name = "TimeMap"
+        problem.save(update_fields=["interface_type", "class_name"])
+        create_problem_test_case(
+            problem=problem,
+            data={
+                "operations": ["TimeMap", "set"],
+                "arguments": [[], ["key", "value", 1]],
+                "expected": [None, None],
+            },
+        )
+
+        ui_test_case = get_ui_test_cases(problem, "Python")[0]
+
+        self.assertEqual(ui_test_case["input"], "(TimeMap(), set(key, value, 1))")
+        self.assertEqual(ui_test_case["output"], [None, None])
+
     def test_build_test_case_expression_supports_binary_tree_python(self):
         problem = create_sample_problem(title="Invert Binary Tree Python")
-        problem.metadata = {
-            "problem_type": ProblemType.BINARY_TREE,
-            "comparison_type": "exact",
-            "method_name": "invertTree",
+        problem.signature = {
             "parameters": [{"name": "root", "type": ProblemType.BINARY_TREE}],
             "return_type": ProblemType.BINARY_TREE,
         }
-        problem.save(update_fields=["metadata"])
+        problem.method_name = "invertTree"
+        problem.comparison_type = "exact",
+        problem.save(update_fields=[
+                     "method_name", "comparison_type", "signature"])
 
         expression = build_test_case_expression(
             problem,
@@ -645,14 +707,14 @@ class ProblemScriptTests(TestCase):
 
     def test_build_test_case_expression_supports_linked_list_cycles_python(self):
         problem = create_sample_problem(title="Linked List Cycle Python")
-        problem.metadata = {
-            "problem_type": ProblemType.LINKED_LIST,
-            "comparison_type": "exact",
-            "method_name": "hasCycle",
+        problem.signature = {
             "parameters": [{"name": "head", "type": ProblemType.LINKED_LIST}],
             "return_type": "bool",
         }
-        problem.save(update_fields=["metadata"])
+        problem.method_name = "hasCycle"
+        problem.comparison_type = "exact",
+        problem.save(update_fields=[
+                     "method_name", "comparison_type", "signature"])
 
         expression = build_test_case_expression(
             problem,
@@ -668,14 +730,14 @@ class ProblemScriptTests(TestCase):
 
     def test_build_test_case_expression_supports_linked_list_cycles_javascript(self):
         problem = create_sample_problem(title="Linked List Cycle JavaScript")
-        problem.metadata = {
-            "problem_type": ProblemType.LINKED_LIST,
-            "comparison_type": "exact",
-            "method_name": "hasCycle",
+        problem.signature = {
             "parameters": [{"name": "head", "type": ProblemType.LINKED_LIST}],
             "return_type": "bool",
         }
-        problem.save(update_fields=["metadata"])
+        problem.method_name = "hasCycle"
+        problem.comparison_type = "exact",
+        problem.save(update_fields=[
+                     "method_name", "comparison_type", "signature"])
 
         expression = build_test_case_expression(
             problem,
@@ -757,22 +819,30 @@ class ProblemScriptTests(TestCase):
 
     def test_get_ui_test_cases_draws_only_configured_graph_parameter(self):
         problem = create_sample_problem(title="Graph Preview")
-        problem.metadata = {
-            "problem_type": ProblemType.GRAPH,
-            "comparison_type": "exact",
-            "method_name": "countComponents",
+        problem.signature = {
             "parameters": [
                 {"name": "n", "type": "int"},
                 {"name": "edges", "type": "list[list[int]]"},
                 {"name": "other", "type": "list[list[int]]"},
             ],
             "return_type": "int",
-            "graph_parameter": "edges",
-            "graph_representation": "edge_list",
-            "graph_vertex_count_parameter": "n",
+        }
+        problem.problem_type = ProblemType.GRAPH
+        problem.graph_config = {
+            "parameter": "edges",
+            "representation": "edge_list",
+            "vertex_count_parameter": "n",
             "directed": False,
         }
-        problem.save(update_fields=["metadata"])
+        problem.method_name = "countComponents"
+        problem.comparison_type = "exact",
+        problem.save(update_fields=[
+            "method_name",
+            "comparison_type",
+            "signature",
+            "problem_type",
+            "graph_config",
+        ])
         create_problem_test_case(
             problem=problem,
             data={
@@ -1444,11 +1514,10 @@ class SolutionDetailViewTests(TestCase):
             "\nsolution = Solution()\nprint(solution.twoSum([2, 7, 11, 15], 9), [0, 1])\n",
         )
 
-    def test_problem_argument_names_label_ui_testcases(self):
+    def test_problem_signature_parameter_labels_ui_testcases(self):
         problem = create_sample_problem()
         problem.method_name = "twoSum"
-        problem.argument_names = ["nums", "target"]  # type: ignore
-        problem.save(update_fields=["method_name", "argument_names"])
+        problem.save(update_fields=["method_name"])
         solution = create_sample_solution(problem=problem)
         create_problem_test_case(
             problem=problem,
@@ -1713,12 +1782,12 @@ class ProblemCreateViewTests(TestCase):
             data={
                 "title": "New Problem",
                 "url": "https://example.com/new",
-                "difficulty": self.difficulty.id,  # type: ignore
+                "difficulty": self.difficulty.id,
                 "description": "A new problem description",
-                "tags": [self.tag.id],  # type: ignore
-                "problem_type": ProblemType.FUNCTION,
+                "tags": [self.tag.id],
+                "interface_type": InterfaceType.FUNCTION,
+                "problem_type": ProblemType.ARRAY,
                 "method_name": "solve",
-                "argument_names": '["nums"]',
                 "comparison_type": "exact",
                 "shared_test_cases": '{"inputs": [1], "expected": 1}',
             },
@@ -1736,12 +1805,12 @@ class ProblemCreateViewTests(TestCase):
             data={
                 "title": "Class Problem",
                 "url": "https://example.com/class",
-                "difficulty": self.difficulty.id,  # type: ignore
+                "difficulty": self.difficulty.id,
                 "description": "A class problem",
-                "tags": [self.tag.id],  # type: ignore
-                "problem_type": ProblemType.CLASS,
+                "tags": [self.tag.id],
+                "interface_type": InterfaceType.CLASS,
+                "problem_type": ProblemType.ARRAY,
                 "method_name": "shouldBeCleared",
-                "argument_names": '["should", "be", "cleared"]',
                 "comparison_type": "exact",
                 "shared_test_cases": '{"inputs": [], "expected": null}',
             },
@@ -1749,7 +1818,6 @@ class ProblemCreateViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
         problem = Problem.objects.get(title="Class Problem")
         self.assertEqual(problem.method_name, "")
-        self.assertIsNone(problem.argument_names)
 
 
 class ProblemUpdateViewTests(TestCase):
@@ -1776,12 +1844,12 @@ class ProblemUpdateViewTests(TestCase):
             data={
                 "title": "Updated Title",
                 "url": self.problem.url,
-                "difficulty": self.problem.difficulty.id,  # type: ignore
+                "difficulty": self.problem.difficulty.id,
                 "description": self.problem.description,
-                "tags": [self.new_tag.id],  # type: ignore
-                "problem_type": ProblemType.FUNCTION,
+                "tags": [self.new_tag.id],
+                "interface_type": InterfaceType.FUNCTION,
+                "problem_type": ProblemType.ARRAY,
                 "method_name": "updatedMethod",
-                "argument_names": '["new", "args"]',
                 "comparison_type": "exact",
                 "shared_test_cases": '{"inputs": [1], "expected": 1}',
             },
@@ -1790,7 +1858,6 @@ class ProblemUpdateViewTests(TestCase):
         self.problem.refresh_from_db()
         self.assertEqual(self.problem.title, "Updated Title")
         self.assertEqual(self.problem.method_name, "updatedMethod")
-        self.assertEqual(self.problem.argument_names, ["new", "args"])
 
     def test_update_problem_redirects_to_next_url(self):
         next_url = f"{reverse('python_problems:problem-index')}?page=2"
@@ -1800,13 +1867,12 @@ class ProblemUpdateViewTests(TestCase):
             data={
                 "title": "Updated Title",
                 "url": self.problem.url,
-                "difficulty": self.problem.difficulty.id,  # type: ignore
+                "difficulty": self.problem.difficulty.id,
                 "description": self.problem.description,
-                # type: ignore
                 "tags": list(self.problem.tags.values_list("id", flat=True)),
-                "problem_type": ProblemType.FUNCTION,
+                "interface_type": InterfaceType.FUNCTION,
+                "problem_type": ProblemType.ARRAY,
                 "method_name": "updatedMethod",
-                "argument_names": '["new", "args"]',
                 "comparison_type": "exact",
                 "shared_test_cases": '{"inputs": [1], "expected": 1}',
                 "next": next_url,
@@ -1822,13 +1888,12 @@ class ProblemUpdateViewTests(TestCase):
             data={
                 "title": self.problem.title,
                 "url": self.problem.url,
-                "difficulty": self.problem.difficulty.id,  # type: ignore
+                "difficulty": self.problem.difficulty.id,
                 "description": self.problem.description,
-                # type: ignore
                 "tags": list(self.problem.tags.values_list("id", flat=True)),
-                "problem_type": ProblemType.CLASS,
+                "interface_type": InterfaceType.CLASS,
+                "problem_type": ProblemType.ARRAY,
                 "method_name": "toBeCleared",
-                "argument_names": '["to", "be", "cleared"]',
                 "comparison_type": "exact",
                 "shared_test_cases": '{"inputs": [], "expected": null}',
             },
@@ -1836,7 +1901,6 @@ class ProblemUpdateViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.problem.refresh_from_db()
         self.assertEqual(self.problem.method_name, "")
-        self.assertIsNone(self.problem.argument_names)
 
 
 class ProblemDeleteViewTests(TestCase):
@@ -2439,12 +2503,10 @@ class ProblemModelEdgeCaseTests(TestCase):
             url="https://example.com",
             description="Test",
             owner=owner,
-            problem_type=ProblemType.CLASS,
+            interface_type=InterfaceType.CLASS,
             method_name="someMethod",
-            argument_names=["arg1", "arg2"],
         )
         self.assertEqual(problem.method_name, "")
-        self.assertIsNone(problem.argument_names)
 
     def test_problem_save_with_function_type_preserves_method_fields(self):
         owner = create_sample_user()
@@ -2454,12 +2516,10 @@ class ProblemModelEdgeCaseTests(TestCase):
             url="https://example.com",
             description="Test",
             owner=owner,
-            problem_type=ProblemType.FUNCTION,
+            interface_type=InterfaceType.FUNCTION,
             method_name="myMethod",
-            argument_names=["arg1", "arg2"],
         )
         self.assertEqual(problem.method_name, "myMethod")
-        self.assertEqual(problem.argument_names, ["arg1", "arg2"])
 
 
 class SolutionModelEdgeCaseTests(TestCase):

@@ -21,6 +21,7 @@ from .forms import (
 )
 from .models import (
     Problem,
+    InterfaceType,
     ProblemType,
     Tag,
     Solution,
@@ -29,7 +30,7 @@ from .models import (
     Difficulty,
     Complexity,
 )
-from .services.problem_helpers import get_problem_metadata
+from .services.problem_helpers import get_problem_signature
 from .serializers import (
     TagSerializer,
     DifficultySerializer,
@@ -242,35 +243,42 @@ class ProblemDetailView(NextUrlMixin, DetailView):
 
     def dispatch(self, request, *args, **kwargs):
         problem = self.get_object()
+        signature = problem.signature
 
-        # Validate metadata.
-        if problem.metadata is None:
-            return HttpResponse("No problem metadata. Check one of the first 500 problems.", status=400)
+        if problem.interface_type is None:
+            return HttpResponse("No interface type.", status=400)
 
-        metadata = problem.metadata
+        if problem.problem_type is None:
+            return HttpResponse("No problem type.", status=400)
 
-        if "problem_type" not in metadata:
-            return HttpResponse("No problem type in metadata.", status=400)
-        elif "comparison_type" not in metadata:
-            return HttpResponse("No comparison type in metadata.", status=400)
+        if problem.is_in_place is None:
+            return HttpResponse("No is problem mutable info.", status=400)
 
-        if metadata["problem_type"] == ProblemType.CLASS:
-            if "class_name" not in metadata:
-                return HttpResponse("No class name in metadata.", status=400)
-        else:
-            if "method_name" not in metadata:
-                return HttpResponse("No method name in metadata.", status=400)
-            elif "parameters" not in metadata:
-                return HttpResponse("No parameters in metadata.", status=400)
-            elif "return_type" not in metadata:
-                return HttpResponse("No return type in metadata.", status=400)
+        if problem.comparison_type is None:
+            return HttpResponse("No problem comparison type.", status=400)
+
+        if problem.signature is None:
+            return HttpResponse("No problem signature.", status=400)
+
+        if problem.interface_type == InterfaceType.FUNCTION:
+            if problem.method_name == "":
+                return HttpResponse("No method name info.", status=400)
+
+        if problem.interface_type == InterfaceType.CLASS:
+            if problem.class_name == "":
+                return HttpResponse("No class name info.", status=400)
+        # else:
+        #     if "parameters" not in signature:
+        #         return HttpResponse("No parameters in signature.", status=400)
+        #     elif "return_type" not in signature:
+        #         return HttpResponse("No return type in signature.", status=400)
 
         # Validate test cases.
         test_cases = problem.get_shared_testcases(include_hidden=True)
-        metadata = get_problem_metadata(problem)
+        signature = get_problem_signature(problem)
 
-        if metadata["problem_type"] != ProblemType.CLASS:
-            parameters = metadata["parameters"]
+        if problem.interface_type == InterfaceType.FUNCTION:
+            parameters = signature["parameters"]
 
             for problem_test_case in test_cases:
                 inputs = get_field(problem_test_case.data, "inputs")
@@ -281,8 +289,9 @@ class ProblemDetailView(NextUrlMixin, DetailView):
         return super().dispatch(request, *args, **kwargs)
 
     def _get_owner_solution_context(self, problem, owner, language):
-        metadata = get_problem_metadata(problem)
-        problem_type = metadata["problem_type"]
+        signature = get_problem_signature(problem)
+        interface_type = problem.interface_type
+        problem_type = problem.problem_type
 
         owner_solutions = Solution.objects.filter(
             problem=problem,
@@ -307,6 +316,7 @@ class ProblemDetailView(NextUrlMixin, DetailView):
         for solution in owner_solutions:
             solution.source_code = attach_problem_type_header(
                 solution.source_code,
+                interface_type,
                 problem_type,
                 language,
             )
@@ -364,14 +374,16 @@ class ProblemDetailView(NextUrlMixin, DetailView):
         selected_solution = owner_solutions.first()
 
         ui_test_cases = []
-        
+
         for test_case in get_ui_test_cases(problem, language):
             if test_case.get("explanation"):
                 if not bool(re.match(r"^\s*</?[a-zA-Z][^>]*>", test_case["explanation"])):
                     test_case["explanation"] = \
-                        "<pre>" + sanitize_html(test_case["explanation"]) + "</pre>"
+                        "<pre>" + \
+                        sanitize_html(test_case["explanation"]) + "</pre>"
                 else:
-                    test_case["explanation"] = sanitize_html(test_case["explanation"])
+                    test_case["explanation"] = sanitize_html(
+                        test_case["explanation"])
 
             ui_test_cases.append(test_case)
 
@@ -488,7 +500,7 @@ class ProblemDetailView(NextUrlMixin, DetailView):
                 if output["stderr"]:
                     output_container.append(
                         ("Stderr", (output["stderr"], "text-body")))
-                
+
                 elif button_pressed != "validate" and "stdout" in output:
                     output_container.append(
                         ("Stdout", (output["stdout"], "text-body")))

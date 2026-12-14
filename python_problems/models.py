@@ -52,10 +52,13 @@ class Language(models.Model):
         return self.name
 
 
-# todo now
-class ProblemType(models.TextChoices):
+class InterfaceType(models.TextChoices):
     FUNCTION = ("function", "Function")
     CLASS = ("class", "Class Design")
+
+
+class ProblemType(models.TextChoices):
+    ARRAY = ("array", "Array")
     BINARY_TREE = ("binary_tree", "Binary Tree")
     LINKED_LIST = ("linked_list", "Linked List")
     GRAPH = ("graph", "Graph")
@@ -77,7 +80,6 @@ class Problem(models.Model):
         related_name="problems",
         on_delete=models.DO_NOTHING)
     url = models.URLField()
-    # description = NonStrippingTextField(blank=False, null=False)
     description = models.TextField(blank=False, null=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -85,37 +87,48 @@ class Problem(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE)
 
-    metadata = models.JSONField(
-        blank=True,
-        null=True,
-        help_text='Problem metadata',
+    interface_type = models.CharField(
+        max_length=20,
+        choices=InterfaceType.choices,
+        default=InterfaceType.FUNCTION,
     )
     problem_type = models.CharField(
         max_length=20,
         choices=ProblemType.choices,
-        default=ProblemType.FUNCTION,
+        default=ProblemType.ARRAY,
     )
     method_name = models.CharField(
         max_length=100,
         blank=True,
     )
-    argument_names = models.JSONField(
+    class_name = models.CharField(
+        max_length=100,
         blank=True,
-        null=True,
-        help_text='Optional argument labels for positional inputs, e.g. ["nums", "target"]',
     )
     comparison_type = models.CharField(
         max_length=20,
         choices=ComparisonType.choices,
         default=ComparisonType.EXACT,
     )
+    is_in_place = models.BooleanField(default=False)
+    signature = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Solution signature (parameters and return type).",
+    )
+    graph_config = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Optional graph preview configuration.",
+    )
 
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title)
-        if self.problem_type == ProblemType.CLASS:
+        if self.interface_type == InterfaceType.FUNCTION:
+            self.class_name = ""
+        if self.interface_type == InterfaceType.CLASS:
             self.method_name = ""
-            self.argument_names = None
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
@@ -145,7 +158,7 @@ class ProblemTestCase(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE
     )
-    
+
     data = models.JSONField(default=list)
     is_hidden = models.BooleanField(default=False)
     explanation = models.TextField(blank=True)

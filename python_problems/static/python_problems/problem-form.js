@@ -1,19 +1,23 @@
 document.addEventListener("DOMContentLoaded", () => {
-   const problemTypeField = document.getElementById("id_problem_type");
+   const interfaceTypeField = document.getElementById("id_interface_type");
    const methodNameField = document.getElementById("id_method_name");
-   const argumentNamesField = document.getElementById("id_argument_names");
+   const classNameField = document.getElementById("id_class_name");
 
-   if (!problemTypeField || !methodNameField || !argumentNamesField) {
+   if (
+      !interfaceTypeField ||
+      !methodNameField ||
+      !classNameField
+   ) {
       return;
    }
 
-   function syncProblemTypeFields() {
-      const shouldDisable = problemTypeField.value === "class";
+   function syncInterfaceTypeFields() {
+      const isClassInterface = interfaceTypeField.value === "class";
 
-      methodNameField.disabled = shouldDisable;
-      argumentNamesField.disabled = shouldDisable;
+      methodNameField.disabled = isClassInterface;
+      classNameField.disabled = !isClassInterface;
    }
 
-   syncProblemTypeFields();
-   problemTypeField.addEventListener("change", syncProblemTypeFields);
+   syncInterfaceTypeFields();
+   interfaceTypeField.addEventListener("change", syncInterfaceTypeFields);
 });

@@ -156,7 +156,7 @@ py manage.py makemigrations --empty python_problems --name populate_slugs
 # migrations
 py manage.py showmigrations python_problems
 
-# backup/restore db witm a script
+# backup/restore db with a script
 # backup db.sqlite3
 python manage.py dumpdata > fixtures/db_data.json
 # restore
@@ -181,9 +181,8 @@ python manage.py dumpdata \
   --exclude sessions \
   --exclude auth.permission \
   --indent 2 \
-  > fixtures/sqlite_backup.json
+  > fixtures/data.json
 
-# Worked for PostqreSQL
 python manage.py dumpdata \
   --natural-foreign 
 --natural-primary -e contenttypes -e auth.permission > data.json
@@ -239,8 +238,7 @@ EXIT;
 python manage.py migrate
 
 # load db
-python manage.py loaddata /tmp/codesite_data.json
-python manage.py loaddata data.json
+python manage.py loaddata fixtures/data.json
 
 
 
@@ -319,15 +317,15 @@ sed 's/\\n/\
 
 
 > sqlite3 db.sqlite3
-sqlite3> SELECT metadata FROM python_problems_problem;
+sqlite3> SELECT signature FROM python_problems_problem;
 # Select all problems with in_place: true
 sqlite3> SELECT title
 FROM python_problems_problem
-WHERE json_extract(metadata, '$.in_place') = 1;
+WHERE json_extract(signature, '$.in_place') = 1;
 
 SELECT title
 FROM python_problems_problem
-WHERE json_extract(metadata, '$.comparison_type') = "unordered";
+WHERE json_extract(signature, '$.comparison_type') = "unordered";
 
 
 

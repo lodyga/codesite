@@ -1,32 +1,25 @@
 import re
 import nh3
 from django.db.models import Q
-from python_problems.models import Problem, ProblemType
+from python_problems.models import InterfaceType, Problem
 
 
-def get_problem_metadata(problem):
-    if problem.metadata is None:
-        raise ValueError("No problem metadata.")
+def get_problem_signature(problem):
+    signature = problem.signature
+    if not isinstance(signature, dict):
+        raise ValueError("Problem signature must be a JSON object.")
 
-    metadata = problem.metadata
+    if problem.interface_type == InterfaceType.FUNCTION:
+        if "parameters" not in signature:
+            raise ValueError("No parameters in problem signature.")
+        if "return_type" not in signature:
+            raise ValueError("No return type in problem signature.")
 
-    if "problem_type" not in metadata:
-        raise ValueError("No problem type in metadata.")
-    elif "comparison_type" not in metadata:
-        raise ValueError("No comparison type in metadata.")
+    if problem.interface_type == InterfaceType.CLASS:
+        if "methods" not in signature:
+            raise ValueError("No methods in problem signature.")
 
-    if metadata["problem_type"] == ProblemType.CLASS:
-        if "class_name" not in metadata:
-            raise ValueError("No class name in metadata.")
-    else:
-        if "method_name" not in metadata:
-            raise ValueError("No method name in metadata.")
-        elif "parameters" not in metadata:
-            raise ValueError("No parameters in metadata.")
-        elif "return_type" not in metadata:
-            raise ValueError("No return type in metadata.")
-
-    return metadata
+    return signature
 
 
 def parse_url(raw_url):
